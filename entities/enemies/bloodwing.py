@@ -98,7 +98,6 @@ class Bloodwing(Enemy):
         coordinates = self.createCircle(self.radius, self.pos)
         circle_proj = circle.Circle(area, self.pos, pygame.Vector2(0,1), coordinates, projectile_group)
         self.circles.append(circle_proj)
-        print("ok")
         
 
         

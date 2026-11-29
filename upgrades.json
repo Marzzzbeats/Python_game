@@ -1,68 +1,79 @@
 {
     "vitality": {
-        "type" : "stat",
+        "type": "stat",
+        "family": "basic",
         "name": "Vitalité",
         "stat": "max_hp",
         "bonus": 10,
-        "max_stacks": 1
+        "max_stacks": 10
     },
     "speed": {
-        "type" : "stat",
+        "type": "stat",
+        "family": "basic",
         "name": "Agilité",
         "stat": "speed",
         "bonus": 25,
-        "max_stacks": 1
+        "max_stacks": 3
     },
     "damage": {
-        "type" : "stat",
+        "type": "stat",
+        "family": "basic",
         "name": "Puissance",
         "stat": "damage",
         "bonus": 10,
-        "max_stacks": 1
+        "max_stacks": 5
     },
     "fire_rate": {
-        "type" : "stat",
+        "type": "stat",
+        "family": "basic",
         "name": "Tir rapide",
         "stat": "fire_rate",
         "bonus": 0.5,
-        "max_stacks": 1
+        "max_stacks": 4
     },
     "bigger_proj": {
         "type": "stat",
-        "nae": "Gros projectiles",
+        "family": "basic",
+        "name": "Gros projectiles",
         "stat": "proj_size",
         "bonus": 0.2,
-        "max_stacks": 1
+        "max_stacks": 3
     },
     "shield": {
         "type": "stat",
-        "nae": "Bouclier",
+        "family": "basic",
+        "name": "Bouclier",
         "stat": "shield",
         "bonus": 0.05,
-        "max_stacks": 1
+        "max_stacks": 4
     },
     "arcanic_crystal": {
         "type": "stat",
-        "name": "Eclat arcanique",
+        "family": "passive",
+        "name": "Éclat arcanique",
         "stat": "shard_amount",
         "bonus": 1,
-        "max_stacks": 4
+        "max_stacks": 5
     },
     "heal": {
-        "type" : "consumable",
+        "type": "consumable",
+        "family": "basic",
         "name": "Soin instantané",
         "stat": "hp",
         "bonus": 0.2,
         "max_stacks": -1
     },
-    "second_life" : {
+    "second_life": {
         "type": "consumable",
-        "name": "Phenix",
-        "description": "Une fois par partie, renaicer de vos cendres tels le phenix.",
+        "family": "basic",
+        "name": "Phénix",
+        "description": "Une fois par partie, renaissez de vos cendres.",
         "max_stacks": 1
     },
     "ice": {
         "type": "attack",
+        "family": "attack_type",
+        "element": "ice",
         "name": "Glace",
         "attack_type": "Ice",
         "description": "Les tirs ralentissent les ennemis touchés.",
@@ -70,6 +81,8 @@
     },
     "fire": {
         "type": "attack",
+        "family": "attack_type",
+        "element": "fire",
         "name": "Feu",
         "attack_type": "Fire",
         "description": "Les tirs appliquent une brûlure qui inflige des dégâts sur la durée.",
@@ -77,6 +90,8 @@
     },
     "air": {
         "type": "attack",
+        "family": "attack_type",
+        "element": "air",
         "name": "Air",
         "attack_type": "Air",
         "description": "Les projectiles sont plus rapides et traversent un ennemi.",
@@ -84,6 +99,8 @@
     },
     "lightning": {
         "type": "attack",
+        "family": "attack_type",
+        "element": "lightning",
         "name": "Foudre",
         "attack_type": "Lightning",
         "description": "Les impacts déclenchent un éclair vers un ennemi proche.",
@@ -91,6 +108,8 @@
     },
     "blood": {
         "type": "attack",
+        "family": "attack_type",
+        "element": "blood",
         "name": "Sang",
         "attack_type": "Blood",
         "description": "Les tirs rendent un peu de vie, avec un plafond de soin par seconde.",
@@ -98,6 +117,8 @@
     },
     "radiation": {
         "type": "attack",
+        "family": "attack_type",
+        "element": "radiation",
         "name": "Radiation",
         "attack_type": "Radiation",
         "description": "Réduit les dégâts directs, mais ajoute une explosion à l'impact.",
@@ -105,8 +126,27 @@
     },
     "multi_shot": {
         "type": "pattern",
+        "family": "passive",
         "name": "Tir multiple",
         "description": "Améliore la disposition des tirs, jusqu'à cinq projectiles.",
         "max_stacks": 4
+    },
+    "desintegration": {
+        "type": "spell",
+        "family": "spell",
+        "element": "radiation",
+        "name": "Désintegration",
+        "description": "Détruit les projectiles ennemis proches du mage.",
+        "cooldown": 10.0,
+        "radius": 100,
+        "max_stacks": 1
+    },
+    "overcharge": {
+        "type": "spell",
+        "family": "spell",
+        "name": "Surcharge",
+        "description": "Augmente drastiquement la cadence de tir pendant un bref delai.",
+        "cooldown": 10.0,
+        "max_stacks": 1
     }
 }

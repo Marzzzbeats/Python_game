@@ -19,6 +19,7 @@ from core.constants import (
 from entities.projectiles.player_projectiles import ATTACK_TYPE_CLASS
 from entities.projectiles.player_projectiles.arcanic_crystal import ArcanicCrystal
 from systems.collision_system import CollisionSystem
+from entities.spells import Spell, create_spell
 
 
 class Player(pygame.sprite.Sprite):
@@ -62,14 +63,20 @@ class Player(pygame.sprite.Sprite):
         
         self.shoot_cooldown = 1.0 / self.fire_rate
         self.shoot_timer = 0.0
+        self.shoot_timer_multiplier = 1.0
         self.dead = False
         self.can_repsawn = False
+
+
+        self.spell_1: Spell | None = None
+        self.spell_2: Spell | None = None
 
 
         self.upgrades: dict[str, int] = {}
         self.upgrades_data = {}
 
         self.attack_type = ATTACK_TYPE_CLASS["Base"]
+        self.attack_element = None
         self.shot_pattern = self._get_shot_pattern()
 
         # Invulnérabilité temporaire après dégâts
@@ -226,9 +233,7 @@ class Player(pygame.sprite.Sprite):
         self.invulnerable_timer = self.invulnerable_duration
 
         if self.hp <= 0:
-            print("res avant wsh\n\n\n")
             if self.can_repsawn == True:
-                print("res")
                 self.hp = self.max_hp
                 self.state = "respawning"
                 self.can_repsawn = False
@@ -308,8 +313,9 @@ class Player(pygame.sprite.Sprite):
 
 
     def _change_attack_type(self, upgrade_id) -> None:
-        attack_type: str = self.upgrades_data[upgrade_id]["attack_type"]
-        self.attack_type = ATTACK_TYPE_CLASS[attack_type]
+        data = self.upgrades_data[upgrade_id]
+        self.attack_type = ATTACK_TYPE_CLASS[data["attack_type"]]
+        self.attack_element = data.get("element")
 
 
     def _recalculate_stats(self) -> None:
@@ -347,6 +353,26 @@ class Player(pygame.sprite.Sprite):
             case "second_life":
                 self.can_repsawn = True
 
+    def _bind_spell(self, upgrade_id: str) -> None:
+            spell = create_spell(upgrade_id)
+            spell.upgrade_id = upgrade_id
+            if self.spell_1 is None:
+                self.spell_1 = spell
+            elif self.spell_2 is None:
+                self.spell_2 = spell
+
+    def _get_equipped_elements(self) -> set[str]:
+            elements = set()
+            if self.attack_element is not None:
+                elements.add(self.attack_element)
+            for spell in (self.spell_1, self.spell_2):
+                if spell is None:
+                    continue
+                element = self.upgrades_data[spell.upgrade_id].get("element")
+                if element is not None:
+                    elements.add(element)
+            return elements
+
     def add_upgrade(self, upgrade_id: str, upgrade_data: dict) -> None:
         """Ajoute un upgrade et actualise les stats."""
         self.upgrades_data[upgrade_id] = upgrade_data.copy()
@@ -360,7 +386,7 @@ class Player(pygame.sprite.Sprite):
             case "attack":
                 self._change_attack_type(upgrade_id)
             case "spell":
-                pass
+                self._bind_spell(upgrade_id)
             case "pattern":
                 self.shot_pattern = self._get_shot_pattern()
 
@@ -425,8 +451,12 @@ class Player(pygame.sprite.Sprite):
 
     def update(self, dt: float, obstacles: pygame.sprite.Group):
         """Mise à jour principale du joueur."""
+        for spell in (self.spell_1, self.spell_2):
+            if spell is not None:
+                spell.update(dt)
+        
         if self.shoot_timer > 0:
-            self.shoot_timer -= dt
+            self.shoot_timer -= dt * self.shoot_timer_multiplier
 
         if self.invulnerable_timer > 0:
             self.invulnerable_timer -= dt

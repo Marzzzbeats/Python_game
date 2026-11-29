@@ -81,6 +81,35 @@ class HUD:
             pygame.draw.rect(self.alpha_layer_attack, COLOR_COOLDOWN_OVERLAY, overlay_rect)
             screen.blit(self.alpha_layer_attack, (x, y))
 
+    def draw_spell_cooldowns(self, screen: pygame.Surface, spell_1, spell_2):
+        size = 80
+        gap = 16
+        font = AssetManager.get_font(None, 24)
+
+        attack_rect = self.attack_image.get_rect(midbottom=(screen.get_width() // 2, screen.get_height() - 25))
+        slots = [
+            (spell_1, "J", attack_rect.left - gap - size),
+            (spell_2, "K", attack_rect.right + gap),
+        ]
+
+        for spell, key, x in slots:
+            rect = pygame.Rect(x, 0, size, size)
+            rect.centery = attack_rect.centery
+            pygame.draw.rect(screen, (25, 25, 30), rect)
+            if spell is not None:
+                icon = AssetManager.get_image(f"assets/rewards/upgrade_icons/{spell.upgrade_id}.png",scale=rect.size)
+                screen.blit(icon, rect)
+                if spell.cooldown > 0 and spell.cooldown_remaining > 0:
+                    ratio = min(1.0, spell.cooldown_remaining / spell.cooldown)
+                    height = round(rect.height * ratio)
+                    if height > 0:
+                        overlay = pygame.Surface((rect.width, height), pygame.SRCALPHA)
+                        overlay.fill(COLOR_COOLDOWN_OVERLAY)
+                        screen.blit(overlay, (rect.left, rect.bottom - height))
+            pygame.draw.rect(screen, (150, 150, 160), rect, width=2)
+            label = font.render(key, True, COLOR_WHITE)
+            screen.blit(label, label.get_rect(midtop=(rect.centerx, rect.bottom + 4)))
+
     def draw_room_info(self, screen: pygame.Surface, tier: int, room_id: int, total_rooms: int, enemy_count: int, is_cleared: bool):
         """Affiche les informations d'étage, de salle et d'objectifs."""
         font = AssetManager.get_font(None, 26)
@@ -112,6 +141,12 @@ class HUD:
         status = "ACTIF" if debug_active else "INACTIF"
         txt = font.render(f"FPS: {fps:.0f} | Entités: {entity_count} | [F3] Débug: {status}", True, (150, 255, 150))
         screen.blit(txt, (screen.get_width() - txt.get_width() - 20, 15))
+
+
+    def draw_debug_upgrade_menu(self, screen: pygame.Surface, name: str):
+        font = AssetManager.get_font(None, 32)
+        label = font.render(f"<  {name}  >     Entrée : obtenir     V : fermer", True, "white", "black")
+        screen.blit(label, label.get_rect(center=screen.get_rect().center))
 
     def reset_game_over(self):
         """Réinitialise l'opacité du fondu de mort."""

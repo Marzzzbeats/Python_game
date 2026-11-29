@@ -81,7 +81,7 @@ class CollisionSystem:
             obstacles,
             dokilla=True,
             dokillb=False,
-            collided=collide_hitbox
+            collided=lambda projectile, obstacle: (not getattr(projectile, "persistent", False) and collide_hitbox(projectile, obstacle))
         )
 
     @staticmethod

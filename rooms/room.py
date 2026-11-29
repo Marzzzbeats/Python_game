@@ -10,7 +10,7 @@ from entities.interactables.door import Door
 class Room:
     """Représente une salle de donjon avec son décor, ses obstacles et ses ennemis."""
 
-    def __init__(self, room_data: dict, play_surface: pygame.Surface, play_area: pygame.Rect, reward_manager, player_upgrades: dict):
+    def __init__(self, room_data: dict, play_surface: pygame.Surface, play_area: pygame.Rect, reward_manager, player_upgrades: dict, attack_element: str | None):
         self.room_id = room_data.get("id", 0)
         self.play_surface = play_surface
         self.play_area = play_area
@@ -29,7 +29,7 @@ class Room:
         )
 
         # Portes des améliorations
-        self.doors: list[Door] =  self._create_doors(player_upgrades)
+        self.doors: list[Door] =  self._create_doors(player_upgrades, attack_element)
         self.selected_door: Door | None = None
 
         # Grille dynamique calculée selon le layout JSON
@@ -44,7 +44,6 @@ class Room:
         self.grid_y = self.play_area.y + (self.play_area.height - self.grid_height) / 2
         self.enemies_config = room_data.get("enemies", [])
 
-        print(room_data)
 
         # Construction du décor et des ennemis
         self.all_enemies = self.getEnemies()
@@ -57,11 +56,11 @@ class Room:
         center_y = self.grid_y + (row + 0.5) * self.tile_size
         return center_x, center_y
 
-    def _create_doors(self, player_upgrades: dict) -> list[Door]:
+    def _create_doors(self, player_upgrades: dict, attack_element: str | None) -> list[Door]:
         """Crée et positionne les trois portes."""
         height = max(1, self.play_area.top)
         width = round(height * 1)
-        rdn_upgrades = self.reward_manager.get_random_rewards(player_upgrades)
+        rdn_upgrades = self.reward_manager.get_random_rewards(player_upgrades, attack_element)
 
         return [
             Door(
@@ -104,7 +103,6 @@ class Room:
         """Fais apparaitre un ennemi"""
         if len(self.all_enemies) != 0 :
             enemy_info = self.all_enemies.pop()
-            print(f"infos : {enemy_info}")
             free_tiles = self.getFreeTiles()
 
             if free_tiles:
@@ -112,7 +110,6 @@ class Room:
                 pos = self.grid_to_world(col, row)
             else:
                 # Coordonnées de secours si aucune case libre n'est disponible
-                print("random_tile")
                 pos = (self.grid_x + random.randint(50, int(self.grid_width - 50)), self.grid_y + random.randint(50, int(self.grid_height - 50)))
 
 
