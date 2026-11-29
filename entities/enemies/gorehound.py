@@ -28,8 +28,8 @@ class Gorehound(Enemy):
         self.contact_cooldown = 0.8
         self.contact_timer = 0.0
 
-    def update(self, dt: float, obstacles : pygame.sprite.Group =None, player=None, play_area: pygame.Rect | None = None, projectile_group: pygame.sprite.Group | None = None):
-        super().update(dt, obstacles, player, play_area, projectile_group)
+    def update(self, dt: float, surface=None, obstacles : pygame.sprite.Group =None, player=None, play_area: pygame.Rect | None = None, projectile_group: pygame.sprite.Group | None = None):
+        super().update(dt, surface, obstacles, player, play_area, projectile_group)
 
         if self.contact_timer > 0:
             self.contact_timer -= dt

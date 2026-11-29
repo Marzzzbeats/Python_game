@@ -24,12 +24,75 @@ class Spikeborn(Enemy):
             contact_damage=2,
             hitbox_scale=0.7
         )
+        self.nb_spikes = 15
+        self.attacking = False
 
-    def update(self, dt: float, obstacles=None, player=None, play_area: pygame.Rect | None = None, projectile_group: pygame.sprite.Group | None = None):
-        super().update(dt, obstacles, player, play_area, projectile_group)
+        self.fire_rate = 0.5  # tirs par seconde
+        self.shoot_cooldown = 1.0 / self.fire_rate
+        self.shoot_timer = self.shoot_cooldown * 0.5  
+
+        self.warning_cooldown = 2
+        self.warning_timer = 0
+        self.warning_positions = []
+
+
+    def update(self, dt: float, surface=None, obstacles=None, player=None, play_area: pygame.Rect | None = None, projectile_group: pygame.sprite.Group | None = None):
+        super().update(dt, surface, obstacles, player, play_area, projectile_group)
 
         if player is None or player.dead or self.is_dead:
             return
 
-        direction = self.get_direction_to(player.rect.center)
-        self.update_position(direction * self.speed * dt, obstacles, play_area)
+        if not self.attacking : #stoppe le déplacement de l'ennnemi quand il attaque
+            direction = self.get_direction_to(player.rect.center)
+            self.update_position(direction * self.speed * dt, obstacles, play_area)
+
+        if self.warning_timer > 0:
+            self.warning_timer -= dt
+
+            if self.warning_timer <= 0:
+                self.warning_timer = 0
+                self.warning_positions = []
+                self.attacking = False
+        else:
+            self.shoot_timer -= dt
+            if self.shoot_timer <= 0:
+                self.warning_positions = self.getWarningPositions(surface)
+                self.warning_timer = self.warning_cooldown
+                self.attacking = True
+                self.shoot_timer = self.shoot_cooldown
+
+
+    def getWarningPositions(self, surface : pygame.surface.Surface) -> list[pygame.rect.Rect]:
+        """ Récupère les positions du warning et des attaques qui arriveront"""
+        image = AssetManager.get_image("assets/enemy_projectile/placeholder_spikeborn.png")
+        height = image.get_height()
+        coordinates :list[pygame.rect.Rect] = []
+        x = self.pos.x + height
+        for i in range(self.nb_spikes):
+            if x <= surface.get_width(): #évite que l'ennemi attaque en dehors de la salle
+                rect = image.get_rect(center = (x,self.pos.y))
+                x+=height
+                coordinates.append(rect)
+        return coordinates
+
+    def displayWarnings(self, surface : pygame.surface.Surface, coordinates : list[pygame.Rect]):
+        """Affiche les warnings"""
+
+        image = AssetManager.get_image("assets/enemy_projectile/placeholder_spikeborn.png")
+        for co in coordinates :
+            print("ok")
+            surface.blit(image, co)
+
+    def draw(self, surface: pygame.Surface):
+        """ Override de draw pour rajouter l'affichage des warning"""
+        super().draw(surface)
+
+        if self.warning_timer > 0:
+            self.displayWarnings(surface, self.warning_positions)
+
+    def attack(self, dt:float, surface, obstacles=None, player=None, play_area = None, projectile_group = None):
+        """Attaque de l'ennemi"""
+        # self.attacking = True
+        # coordinates = self.getWarningPositions(surface)
+        pass
+
