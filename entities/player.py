@@ -21,7 +21,6 @@ from entities.projectiles.player_projectiles.arcanic_crystal import ArcanicCryst
 from systems.collision_system import CollisionSystem
 from spells import Spell, create_spell
 
-
 class Player(pygame.sprite.Sprite):
     """Entité Joueur avec contrôles (AZERTY/QWERTY/Manette), animations et tir."""
 
@@ -227,7 +226,8 @@ class Player(pygame.sprite.Sprite):
 
     def take_damage(self, amount: int, debug: bool):
         """Inflige des dégâts avec délai d'invulnérabilité."""
-        if debug or self.invulnerable_timer > 0:
+        shield_active = any(type(spell).__name__ == "ShieldSpell" and spell.remaining_duration > 0 for spell in (self.spell_1, self.spell_2))
+        if debug or self.invulnerable_timer > 0 or shield_active:
             return
 
         self.hp -= floor(amount * (1 - self.shield))

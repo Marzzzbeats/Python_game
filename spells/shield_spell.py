@@ -12,11 +12,12 @@ class ShieldSpell(Spell):
     def apply_effect(self, player, room) -> None:
         self.player = player
         self.remaining_duration = self.duration
-        player.invulnerable_timer = self.remaining_duration
+        self.old_shield = player.shield
+        player.shield = 1
 
         room.effects.add(
             ShieldEffect(
-                pos=player.hitbox.center,
+                player=player,
                 duration=self.duration
             )
         )
@@ -26,6 +27,7 @@ class ShieldSpell(Spell):
         if self.remaining_duration > 0:
             self.remaining_duration -= dt
             if self.remaining_duration <= 0:
+                self.player.shield = self.old_shield
                 self.player = None
 
         super().update(dt)
