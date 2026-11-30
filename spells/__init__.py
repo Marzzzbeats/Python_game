@@ -4,6 +4,7 @@ from .surcharge import Surcharge
 from .blood_contract import BloodContract
 from .flash import Flash
 from .shield_spell import ShieldSpell
+from .poison_splash import PoisonSplash
 
 
 SPELLS_CLASS = {
@@ -11,7 +12,8 @@ SPELLS_CLASS = {
     "overcharge": Surcharge,
     "blood_contract": BloodContract,
     "flash": Flash,
-    "shield_spell": ShieldSpell
+    "shield_spell": ShieldSpell,
+    "poison_splash": PoisonSplash
 }
 
 

@@ -174,5 +174,14 @@
         "description": "Invincible pendant un court instant",
         "cooldown": 10.0,
         "max_stacks": 1
+    },
+    "poison_splash": {
+        "type": "spell",
+        "family": "spell",
+        "element": "radiation",
+        "name": "Flasque de poison",
+        "description": "Lache une flasque de poison sur le sol.",
+        "cooldown": 10.0,
+        "max_stacks": 1
     }
 }

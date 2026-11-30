@@ -21,6 +21,7 @@ class Room:
         self.enemy_projectiles = pygame.sprite.Group()
         self.obstacles = pygame.sprite.Group()
         self.effects = pygame.sprite.Group()
+        self.poison_puddles = pygame.sprite.Group()
 
         # Fond de salle
         self.background = AssetManager.get_image(
@@ -151,6 +152,7 @@ class Room:
 
         self.enemy_projectiles.update(dt)
         self.effects.update(dt)
+        self.poison_puddles.update(dt, self.enemies)
 
     def draw_grid_debug(self, surface: pygame.Surface):
         """Dessine la grille d'alignement pour le débug."""
@@ -172,6 +174,12 @@ class Room:
         surface.blit(self.background, (0, 0))
         self._draw_doors(surface, debug)
 
+        # Poison puddles
+        self.poison_puddles.draw(surface)
+        if debug:
+            for puddle in self.poison_puddles:
+                pygame.draw.rect(surface, COLOR_HITBOX_DEBUG, puddle.hitbox, 1)
+
         # Obstacles
         for obstacle in self.obstacles:
             obstacle.draw(surface)
@@ -186,6 +194,7 @@ class Room:
 
         # Effects
         self.effects.draw(surface)
+
 
         # Grille de débug
         if debug:

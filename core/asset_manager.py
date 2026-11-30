@@ -35,6 +35,17 @@ class AssetManager:
         return image
 
     @classmethod
+    def get_images(cls, path: str, scale: tuple[int, int] | None = None, scale_by: float | None = None, rotate: float | None = None) -> pygame.Surface:
+        """Charge ou récupère toutes les images mise en cache avec transformations facultatives."""
+        frames = []
+        for filename in sorted(os.listdir(path)):
+            if filename.lower().endswith(".png"):
+                image_path = os.path.join(path, filename)
+                image = cls.get_image(image_path, scale=scale, scale_by=scale_by, rotate=rotate)
+                frames.append(image)
+        return frames
+
+    @classmethod
     def get_font(cls, name: str | None, size: int) -> pygame.font.Font:
         """Récupère une police mise en cache sans la réallouer à chaque frame."""
         key = (name, size)

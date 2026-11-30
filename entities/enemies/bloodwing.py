@@ -64,18 +64,6 @@ class Bloodwing(Enemy):
 
         self.update_position(combined_dir * self.speed * dt, obstacles, play_area)
 
-        indices_a_retirer = []
-
-        for i in range(len(self.circles)):
-
-            if self.circles[i].circle_coordinates == []:
-                indices_a_retirer.append(i)
-            else:
-                self.circles[i].update(dt)
-
-        for ind in indices_a_retirer :
-            self.circles.pop(ind)
-
 
     def createCircle(self, r:float, center:tuple)->list:
         """Renvoie des coordonnées de points compris dans le permietre d'un cercle, on s'en servira pour l'attaque cercle"""
@@ -96,8 +84,7 @@ class Bloodwing(Enemy):
     def shoot(self, area, projectile_group):
         """Tire l'attaque de l'nnemi"""
         coordinates = self.createCircle(self.radius, self.pos)
-        circle_proj = circle.Circle(area, self.pos, pygame.Vector2(0,1), coordinates, projectile_group)
-        self.circles.append(circle_proj)
+        circle.Circle(area, self.pos, pygame.Vector2(0,1), coordinates, projectile_group)
         
 
         
