@@ -2,7 +2,7 @@ from .spell import Spell
 from effects.explosion import ExplosionEffect
 
 
-class Purification(Spell):
+class Desintegration(Spell):
     def __init__(self, cooldown: float = 10.0, radius: float = 500):
         super().__init__(cooldown)
         self.radius = radius

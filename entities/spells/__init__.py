@@ -1,10 +1,10 @@
 from .spell import Spell
-from .desintegration import Purification
+from .desintegration import Desintegration
 from .surcharge import Surcharge
 
 
 SPELLS_CLASS = {
-    "purification": Purification,
+    "desintegration": Desintegration,
     "overcharge" : Surcharge
 }
 
