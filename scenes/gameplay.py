@@ -112,9 +112,9 @@ class Gameplay(Scene):
                 spell = self.player.spell_2
 
         elif event.type == pygame.JOYBUTTONDOWN:
-            if event.button == 1:
+            if event.button == 2:
                 spell = self.player.spell_1
-            elif event.button == 2:
+            elif event.button == 1:
                 spell = self.player.spell_2
 
         if spell is not None:
@@ -123,9 +123,9 @@ class Gameplay(Scene):
     def handle_events(self, event: pygame.event.Event):
         super().handle_events(event)
 
-        if event.type == pygame.KEYDOWN:
+        if event.type == pygame.KEYD or event.type == pygame.JOYBUTTONDOWNOWN:
             # Touche F3 : bascule du mode débug
-            if event.key == pygame.K_F3 or event.key == pygame.K_3:
+            if event.key == pygame.K_F3 or event.key == pygame.K_3 or event.button == 8:
                 if DEBUG_MODE:
                     DEBUG_MODE.pop()
                     self.debug_upgrade_menu_open = False
@@ -133,20 +133,22 @@ class Gameplay(Scene):
                     DEBUG_MODE.append(1)
 
             # Touche V : menu pour prendre des upgrade
-            elif event.key == pygame.K_v and DEBUG_MODE and not self.player.dead:
+            elif (event.key == pygame.K_v or event.button == 3) and DEBUG_MODE and not self.player.dead:
                 if self.debug_upgrade_ids:
                     self.debug_upgrade_menu_open = not self.debug_upgrade_menu_open
 
             elif self.debug_upgrade_menu_open:
                 count = len(self.debug_upgrade_ids)
 
-                if event.key == pygame.K_LEFT:
+                jx = self.joystick.get_axis(0)
+
+                if event.key == pygame.K_LEFT or jx == -1 :
                     self.debug_upgrade_index = (self.debug_upgrade_index - 1) % count
 
-                elif event.key == pygame.K_RIGHT:
+                elif event.key == pygame.K_RIGHT or jx == 1:
                     self.debug_upgrade_index = (self.debug_upgrade_index + 1) % count
 
-                elif event.key == pygame.K_RETURN:
+                elif event.key == pygame.K_RETURN or event.button == 4:
                     upgrade_id = self.debug_upgrade_ids[self.debug_upgrade_index]
                     data = self.reward_manager.data[upgrade_id]
                     self.player.add_upgrade(upgrade_id, data)
@@ -161,7 +163,7 @@ class Gameplay(Scene):
                     enemy.kill()
 
             # Touche R : recommencer
-            elif event.key == pygame.K_r and self.player.dead:
+            elif (event.key == pygame.K_r or event.button == 9) and self.player.dead:
                 self.restart_game()
 
         self._handle_spells(event)
