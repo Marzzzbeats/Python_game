@@ -7,11 +7,11 @@ class Spike(Projectile):
 
     def __init__(self, 
         play_area, 
-        pos,
+        pos : pygame.Vector2,
         owner : str,  
         damage : int = 1):
 
-        image = AssetManager.get_image("assets/enemy_projectile/placeholder_attack_spikeborn.png", scale_by=2.0)
+        image = AssetManager.get_image("assets/enemy_projectile/spikeborn_proj.png", scale_by=2.0)
 
         super().__init__(
             play_area = play_area,
