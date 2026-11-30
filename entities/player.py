@@ -19,7 +19,7 @@ from core.constants import (
 from entities.projectiles.player_projectiles import ATTACK_TYPE_CLASS
 from entities.projectiles.player_projectiles.arcanic_crystal import ArcanicCrystal
 from systems.collision_system import CollisionSystem
-from entities.spells import Spell, create_spell
+from spells import Spell, create_spell
 
 
 class Player(pygame.sprite.Sprite):
@@ -63,10 +63,11 @@ class Player(pygame.sprite.Sprite):
         
         self.shoot_cooldown = 1.0 / self.fire_rate
         self.shoot_timer = 0.0
-        self.shoot_timer_multiplier = 1.0
         self.dead = False
         self.can_repsawn = False
 
+        self.shoot_timer_multiplier = 1.0
+        self.speed_multiplier = 1.0
 
         self.spell_1: Spell | None = None
         self.spell_2: Spell | None = None
@@ -406,6 +407,7 @@ class Player(pygame.sprite.Sprite):
 
         # Ralentissement lors du tir continu
         move_speed = self.speed * 0.8 if shoot_pressed else self.speed
+        move_speed = move_speed * self.speed_multiplier
         move_speed = 800 if DEBUG_MODE else move_speed
 
         target_velocity = move_dir * move_speed

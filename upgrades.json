@@ -148,5 +148,31 @@
         "description": "Augmente drastiquement la cadence de tir pendant un bref delai.",
         "cooldown": 10.0,
         "max_stacks": 1
+    },
+    "blood_contract": {
+        "type": "spell",
+        "family": "spell",
+        "element": "blood",
+        "name": "Pacte de sang",
+        "description": "Soigne 50pv, perd 20pv max",
+        "cooldown": 10.0,
+        "max_stacks": 1
+    },
+    "flash": {
+        "type": "spell",
+        "family": "spell",
+        "element": "lightning",
+        "name": "Flash !",
+        "description": "Augmente drastiquement la vitesse pendant un bref delai.",
+        "cooldown": 10.0,
+        "max_stacks": 1
+    },
+    "shield_spell": {
+        "type": "spell",
+        "family": "spell",
+        "name": "Bouclier",
+        "description": "Invincible pendant un court instant",
+        "cooldown": 10.0,
+        "max_stacks": 1
     }
 }
