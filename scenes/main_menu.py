@@ -40,7 +40,7 @@ class MainMenu(Scene):
         )
 
 
-    def size_for_height(path, height):
+    def size_for_height(self, path, height):
         image = AssetManager.get_image(path)
         height = max(1, height)
         width = round(image.get_width() * height / image.get_height())
