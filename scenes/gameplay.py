@@ -18,6 +18,8 @@ from entities.player import Player
 from rooms.room_manager import RoomManager
 from entities.interactables.reward_manager import RewardManager
 from scenes.scene import Scene
+from scenes.settings import Settings
+from ui.button_menu import ButtonMenu
 from systems.collision_system import CollisionSystem
 from ui.hud import HUD
 
@@ -72,6 +74,17 @@ class Gameplay(Scene):
 
         # Interface HUD
         self.hud = HUD(self.game.screen.get_size())
+        
+        self.paused = False
+        self.pause_overlay = pygame.Surface((screen_w, screen_h), pygame.SRCALPHA)
+        self.pause_overlay.fill((0, 0, 0, 155))
+
+        self.pause_menu = ButtonMenu(
+            names=("reprendre", "parametres", "menu"),
+            center=(screen_w // 2, screen_h // 2),
+            button_height=max(1, screen_h // 10),
+            gap=screen_h // 40,
+        )
 
     def restart_game(self):
         """Réinitialise la partie après un Game Over."""
@@ -123,9 +136,39 @@ class Gameplay(Scene):
     def handle_events(self, event: pygame.event.Event):
         super().handle_events(event)
 
+        if self.player.dead:
+            choice = self.hud.handle_game_over_event(event)
+            if choice == "reessayer":
+                self.restart_game()
+            elif choice == "menu":
+                from scenes.main_menu import MainMenu
+                self.game.change_scene(MainMenu(self.game))
+
+            return
+
         if event.type == pygame.KEYDOWN:
+            # Touche ECHAP : menu pause
+            if event.key == pygame.K_ESCAPE:
+                self.paused = not self.paused
+                if self.paused:
+                    self.pause_menu.selected_index = 0
+                    self.pause_menu.stick_ready = True
+                return
+
+            if self.paused:
+                choice = self.pause_menu.handle_event(event)
+                if choice == "reprendre":
+                    self.paused = False
+                elif choice == "parametres":
+                    self.game.change_scene(Settings(self.game, self))
+                elif choice == "menu":
+                    from scenes.main_menu import MainMenu
+                    self.game.change_scene(MainMenu(self.game))
+                return
+
+
             # Touche F3 : bascule du mode débug
-            if event.key == pygame.K_F3 or event.key == pygame.K_3:
+            elif event.key == pygame.K_F3 or event.key == pygame.K_3:
                 if DEBUG_MODE:
                     DEBUG_MODE.pop()
                     self.debug_upgrade_menu_open = False
@@ -160,14 +203,10 @@ class Gameplay(Scene):
                 for enemy in room.enemies.sprites():
                     enemy.kill()
 
-            # Touche R : recommencer
-            elif event.key == pygame.K_r and self.player.dead:
-                self.restart_game()
-
         self._handle_spells(event)
 
     def update(self, dt: float):
-        if self.debug_upgrade_menu_open:
+        if self.debug_upgrade_menu_open or self.paused:
             return
 
         # En cas de mort du joueur, seule son animation finale et le fondu continuent
@@ -263,3 +302,8 @@ class Gameplay(Scene):
             upgrade_id = self.debug_upgrade_ids[self.debug_upgrade_index]
             name = self.reward_manager.data[upgrade_id].get("name", upgrade_id)
             self.hud.draw_debug_upgrade_menu(self.game.screen, name)
+
+        # 9. Pause menu
+        if self.paused:
+            self.game.screen.blit(self.pause_overlay, (0, 0))
+            self.pause_menu.draw(self.game.screen)

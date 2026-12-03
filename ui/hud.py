@@ -1,4 +1,5 @@
 import pygame
+from ui.button_menu import ButtonMenu
 from core.asset_manager import AssetManager
 from core.constants import COLOR_COOLDOWN_OVERLAY, COLOR_HP_BAR, COLOR_WHITE
 
@@ -28,6 +29,13 @@ class HUD:
         self.game_over_image = AssetManager.get_image(
             "assets/scenes/game_over.png",
             scale=screen_size
+        )
+        # Button de game over
+        self.game_over_menu = ButtonMenu(
+            names=("reessayer", "menu"),
+            center=(self.screen_width // 2, self.screen_height * 3 // 4),
+            button_height=max(1, self.screen_height // 11),
+            gap=self.screen_height // 50,
         )
 
     def draw_health_bar(self, screen: pygame.Surface, current_hp: int, max_hp: int):
@@ -130,10 +138,7 @@ class HUD:
         screen.blit(self.game_over_image, (0, 0))
 
         if self.game_over_alpha >= 180:
-            font = AssetManager.get_font(None, 32)
-            retry_text = font.render("Appuyez sur [R] pour recommencer", True, (255, 230, 150))
-            rect = retry_text.get_rect(center=(screen.get_width() // 2, screen.get_height() - 80))
-            screen.blit(retry_text, rect)
+            self.game_over_menu.draw(screen)
 
     def draw_debug_overlay(self, screen: pygame.Surface, fps: float, entity_count: int, debug_active: bool):
         """Affiche des indicateurs de performance et d'état débug."""
@@ -148,6 +153,13 @@ class HUD:
         label = font.render(f"<  {name}  >     Entrée : obtenir     V : fermer", True, "white", "black")
         screen.blit(label, label.get_rect(center=screen.get_rect().center))
 
+    def handle_game_over_event(self, event):
+        if self.game_over_alpha >= 180:
+            return self.game_over_menu.handle_event(event)
+        return None
+
     def reset_game_over(self):
         """Réinitialise l'opacité du fondu de mort."""
         self.game_over_alpha = 0.0
+        self.game_over_menu.selected_index = 0
+        self.game_over_menu.stick_ready = True

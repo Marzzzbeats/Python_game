@@ -1,6 +1,7 @@
 import pygame
-from scenes.gameplay import Gameplay
 from scenes.scene import Scene
+from scenes.gameplay import Gameplay
+from scenes.main_menu import MainMenu
 from core.constants import DEBUG_MODE, FPS
 
 
@@ -17,7 +18,7 @@ class Game:
         self.current_scene: Scene | None = None
 
         # Démarrage direct sur la scène de jeu
-        self.change_scene(Gameplay(self))
+        self.change_scene(MainMenu(self))
 
     def change_scene(self, new_scene: Scene):
         """Permet de basculer proprement entre différentes scènes."""
