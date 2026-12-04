@@ -1,3 +1,4 @@
+from core.sound_manager import SoundManager
 import pygame
 from math import floor
 from core.asset_manager import AssetManager
@@ -231,6 +232,8 @@ class Player(pygame.sprite.Sprite):
 
         self.hp -= floor(amount * (1 - self.shield))
         self.invulnerable_timer = self.invulnerable_duration
+        SoundManager.play("player_hit")
+
 
         if self.hp <= 0:
             if self.can_repsawn == True:
@@ -238,10 +241,12 @@ class Player(pygame.sprite.Sprite):
                 self.state = "respawning"
                 self.can_repsawn = False
                 self.invulnerable_timer = 3.0
+                SoundManager.play("player_death")
             else:
                 self.hp = 0
                 self.dead = True
                 self.state = "death"
+                SoundManager.play("player_death")
 
     def life_steal(self, amount: float) -> None:
         """Restaure une proportion des PV maximum."""
@@ -260,6 +265,7 @@ class Player(pygame.sprite.Sprite):
         for angle, lateral_offset in self.shot_pattern:
             position, direction = self._get_shot_trajectory(angle, lateral_offset)
             self._spawn_projectile(position, direction, target_group)
+            SoundManager.play("shoot")
 
 
     def get_movement_vector(self, keys) -> pygame.Vector2:
@@ -389,6 +395,7 @@ class Player(pygame.sprite.Sprite):
                 self._bind_spell(upgrade_id)
             case "pattern":
                 self.shot_pattern = self._get_shot_pattern()
+        SoundManager.play("upgrade")
 
     def handle_inputs(self, dt: float, obstacles: pygame.sprite.Group, global_projectiles: pygame.sprite.Group):
         """Gère les entrées utilisateur pour le déplacement et l'attaque."""
