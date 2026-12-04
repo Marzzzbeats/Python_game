@@ -12,7 +12,7 @@ class Spikeborn(Enemy):
     def __init__(
         self,
         pos: tuple[float, float] | pygame.Vector2,
-        speed: float = ENEMY_BASE_SPEED*0.9,
+        speed: float = ENEMY_BASE_SPEED*0.7,
         damage: int = ENEMY_BASE_PROJECTILE_DAMAGE*1.2,
         max_hp: int = ENEMY_BASE_MAX_HP*1.2,
     ):

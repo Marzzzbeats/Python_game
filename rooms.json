@@ -6,7 +6,7 @@
                     "id": 0,
                     "enemies": [
                         {
-                            "class": "Spikeborn",
+                            "class": "BlightBrewer",
                             "count": 2
                         }
                     ],

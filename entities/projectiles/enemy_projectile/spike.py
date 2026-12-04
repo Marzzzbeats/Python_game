@@ -23,5 +23,4 @@ class Spike(Projectile):
             owner = owner,
             lifetime = 2,
             hitbox_scale = 0.7)
-
         
