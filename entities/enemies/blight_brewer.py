@@ -3,14 +3,7 @@ from core.asset_manager import AssetManager
 from entities.enemies.enemy import Enemy
 from entities.projectiles.enemy_projectile.flask import Flask
 import random
-from core.constants import *
-
-def case_libre(x,y,obstacles) :
-    res = True
-    for obstacle in obstacles :
-        if obstacle.collidepoint(x,y):
-            res = False
-    return res
+from core.constants import *  
 
 class BlightBrewer(Enemy):
 
@@ -21,11 +14,11 @@ class BlightBrewer(Enemy):
                 max_hp: int = ENEMY_BASE_MAX_HP*1.2,
                 ):
 
-        image = AssetManager.get_image('assets/enemies/blight_brewer.png')
+        image = AssetManager.get_image('assets/enemies/blight_brewer.png', scale_by=0.7)
 
         super().__init__(pos, image, speed, damage, max_hp, contact_damage=2, hitbox_scale=0.7)
 
-        self.radius = 5
+        self.radius = 20
         self.owner = "BlightBrewer"
 
         self.fire_rate = 0.5  # tirs par seconde
@@ -38,18 +31,25 @@ class BlightBrewer(Enemy):
         if player is None or player.dead or self.is_dead:
             return
 
+
+        direction = self.get_direction_to(player.rect.center)
+        self.update_position(direction * self.speed * dt, obstacles, play_area)
+
+        
         if self.shoot_timer > 0:
             self.shoot_timer -= dt
         else :
-            self.attack(dt, surface)
+            self.attack(dt, surface, obstacles, player, play_area, projectile_group)
             self.shoot_timer = self.shoot_cooldown
 
     def attack(self, dt:float, surface, obstacles=None, player=None, play_area = None, projectile_group = None):
 
-        for i in range(10):
-            pos = pygame.Vector2(self.pos[0] + random.randint(-self.radius, self.radius), self.pos[1] + random.randint(-self.radius, self.radius))
-            rect = pygame.Rect(pos.x, pos.y, 16,16)
-            proj = Flask(play_area, pos, pygame.Vector2(0,0), self.speed, self.damage, self.image, self.owner)
-            projectile_group.add(proj)
+        start_pos = pygame.Vector2(self.rect.center)
+        target_pos = pygame.Vector2(player.rect.centerx + random.randint(-self.radius, self.radius), player.rect.centery + random.randint(-self.radius, self.radius))
 
-    
+        if play_area is not None:
+            target_pos.x = max(play_area.left +16, min(play_area.right-16, target_pos.x))   
+            target_pos.y = max(play_area.top + 16, min(play_area.bottom -16, target_pos.y))
+
+        proj = Flask(play_area=play_area, start_pos=start_pos, target_pos=target_pos, damage=self.damage, owner=self.owner, flight_duration=0.9, puddle_lifetime=3.0, arc_height=90.0)
+        projectile_group.add(proj) 

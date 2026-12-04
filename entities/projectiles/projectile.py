@@ -27,7 +27,7 @@ class Projectile(pygame.sprite.Sprite):
         if dir_vec.length_squared() > 0:
             self.direction = dir_vec.normalize()
         else:
-            self.direction = pygame.Vector2(1, 0)
+            self.direction = dir_vec
 
         self.speed = speed
         self.damage = damage
@@ -42,6 +42,8 @@ class Projectile(pygame.sprite.Sprite):
 
         self.scale_hitbox(hitbox_scale)
         self.mask = pygame.mask.from_surface(self.image)
+
+        self.permanent = False
 
         self.owner = owner
         self.source_player = source_player
@@ -76,7 +78,6 @@ class Projectile(pygame.sprite.Sprite):
 
         self.move(dt)
 
-        # Si le projectile quitte la zone de jeu
-        if not self.area.contains(self.rect):
+        if not self.area.colliderect(self.rect):
             self.kill()
             self._reset_hit_enemies()

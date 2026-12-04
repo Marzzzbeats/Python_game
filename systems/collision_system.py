@@ -59,23 +59,28 @@ class CollisionSystem:
         hits = pygame.sprite.spritecollide(
             player,
             enemy_projectiles,
-            dokill=True,
+            dokill=False,
             collided=collide_hitbox
         )
 
         for projectile in hits:
             player.take_damage(getattr(projectile, "damage", 1), DEBUG_MODE)
+            if not getattr(projectile, "permanent", False):
+                projectile.kill()
 
     @staticmethod
     def handle_projectiles_vs_obstacles(projectiles: pygame.sprite.Group, obstacles: pygame.sprite.Group):
-        """Détruit les projectiles qui heurtent un obstacle."""
-        pygame.sprite.groupcollide(
+        """Détruit les projectiles mobiles qui heurtent un obstacle."""
+        hits = pygame.sprite.groupcollide(
             projectiles,
             obstacles,
-            dokilla=True,
+            dokilla=False,
             dokillb=False,
             collided=collide_hitbox
         )
+        for projectile in hits:
+            if not getattr(projectile, "permanent", False):
+                projectile.kill()
 
     @staticmethod
     def handle_player_vs_enemies_contact(player, enemies: pygame.sprite.Group):
