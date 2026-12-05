@@ -6,8 +6,8 @@
                     "id": 0,
                     "enemies": [
                         {
-                            "class": "BlightBrewer",
-                            "count": 2
+                            "class": "finalBoss",
+                            "count": 1
                         }
                     ],
                     "layout": [
