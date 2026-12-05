@@ -1,3 +1,4 @@
+from core.sound_manager import SoundManager
 import pygame
 
 
@@ -56,6 +57,7 @@ class Projectile(pygame.sprite.Sprite):
 
     def on_hit(self, enemy, enemies: pygame.sprite.Group, effects: pygame.sprite.Group) -> None:
         """Applique les effets du projectile à l'impact."""
+        SoundManager.play("hit")
         pass
 
     def _reset_hit_enemies(self):

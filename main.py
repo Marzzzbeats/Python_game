@@ -5,12 +5,17 @@ os.environ["PYGAME_BLEND_ALPHA_SDL2"] = "1"
 import pygame
 from core.constants import DEFAULT_SCREEN_HEIGHT, DEFAULT_SCREEN_WIDTH
 from game import Game
+from core.sound_manager import SoundManager
+
 
 
 def main():
     """Point d'entrée du jeu."""
     pygame.init()
     pygame.joystick.init()
+
+    SoundManager.init("assets/sounds", channels=16)
+    SoundManager.play_music("assets/sounds/Dungeon3.wav") #music made by @00_Corrupted_00
 
     # Détection de la résolution écran avec repli sécurisé
     try:
@@ -25,6 +30,8 @@ def main():
     game = Game(monitor_width, monitor_height)
     game.run()
 
+
+    SoundManager.shutdown()
     pygame.quit()
 
 

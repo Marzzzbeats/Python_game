@@ -125,9 +125,9 @@ class Gameplay(Scene):
                 spell = self.player.spell_2
 
         elif event.type == pygame.JOYBUTTONDOWN:
-            if event.button == 1:
+            if event.button == 2:
                 spell = self.player.spell_1
-            elif event.button == 2:
+            elif event.button == 1:
                 spell = self.player.spell_2
 
         if spell is not None:
@@ -182,13 +182,10 @@ class Gameplay(Scene):
 
             elif self.debug_upgrade_menu_open:
                 count = len(self.debug_upgrade_ids)
-
                 if event.key == pygame.K_LEFT:
                     self.debug_upgrade_index = (self.debug_upgrade_index - 1) % count
-
                 elif event.key == pygame.K_RIGHT:
                     self.debug_upgrade_index = (self.debug_upgrade_index + 1) % count
-
                 elif event.key == pygame.K_RETURN:
                     upgrade_id = self.debug_upgrade_ids[self.debug_upgrade_index]
                     data = self.reward_manager.data[upgrade_id]
@@ -202,6 +199,45 @@ class Gameplay(Scene):
                 room.all_enemies.clear()
                 for enemy in room.enemies.sprites():
                     enemy.kill()
+
+            # Touche R : recommencer
+            elif event.key == pygame.K_r and self.player.dead:
+                self.restart_game()
+
+        elif event.type == pygame.JOYBUTTONDOWN:
+            # Bouton 8 : bascule du mode débug
+            if event.button == 8:
+                if DEBUG_MODE:
+                    DEBUG_MODE.pop()
+                    self.debug_upgrade_menu_open = False
+                else:
+                    DEBUG_MODE.append(1)
+
+            # Bouton 3 : menu pour prendre des upgrade
+            elif event.button == 3 and DEBUG_MODE and not self.player.dead:
+                if self.debug_upgrade_ids:
+                    self.debug_upgrade_menu_open = not self.debug_upgrade_menu_open
+
+            elif self.debug_upgrade_menu_open:
+                if event.button == 4:
+                    upgrade_id = self.debug_upgrade_ids[self.debug_upgrade_index]
+                    data = self.reward_manager.data[upgrade_id]
+                    self.player.add_upgrade(upgrade_id, data)
+                    self.debug_upgrade_menu_open = False
+                return
+
+            # Bouton 9 : recommencer
+            elif event.button == 9 and self.player.dead:
+                self.restart_game()
+
+        elif event.type == pygame.JOYHATMOTION and self.debug_upgrade_menu_open:
+            count = len(self.debug_upgrade_ids)
+            hat_x, _ = event.value
+            if hat_x == -1:
+                self.debug_upgrade_index = (self.debug_upgrade_index - 1) % count
+            elif hat_x == 1:
+                self.debug_upgrade_index = (self.debug_upgrade_index + 1) % count
+            return
 
         self._handle_spells(event)
 
