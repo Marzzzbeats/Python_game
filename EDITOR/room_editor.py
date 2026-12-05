@@ -44,6 +44,7 @@ TOOLS = [
     {"sym": "B", "name": "Baril", "key": pygame.K_4, "img": "assets/rooms/obstacles/containers/container_02.png", "color": "#d35400"},
     {"sym": "S", "name": "Pierre", "key": pygame.K_5, "img": "assets/rooms/obstacles/stones/stone_01.png", "color": "#95a5a6"},
     {"sym": ".", "name": "Gomme", "key": pygame.K_0, "img": None, "color": "#2c3e50"},
+    {"sym": "F", "name": "Remplir", "key": pygame.K_6, "img": "assets/rooms/obstacles/walls/wall_15.png", "color": "#7f8c8d"},
 ]
 
 ENEMIES = [
@@ -154,7 +155,7 @@ class RoomEditor:
 
     def _init_room_bg(self):
         """Charge le fond graphique du jeu adapté aux dimensions du canevas."""
-        bg_file = os.path.join(ROOT_DIR, "assets", "rooms", "default.png")
+        bg_file = os.path.join(ROOT_DIR, "assets", "rooms", "default_tileless.png")
         if os.path.exists(bg_file):
             try:
                 raw = pygame.image.load(bg_file).convert()
@@ -791,10 +792,13 @@ class RoomEditor:
                     self.cursor = [c, r]
 
                     if event.button == 1:
-                        self.push_undo()
-                        self.set_tile(c, r, self.tool)
-                        self.mouse_painting = True
-                        self.mouse_button = 1
+                        if self.tool == "F":
+                            self.fill_region(r, c)
+                        else:
+                            self.push_undo()
+                            self.set_tile(c, r, self.tool)
+                            self.mouse_painting = True
+                            self.mouse_button = 1
                     elif event.button == 3:
                         self.push_undo()
                         self.set_tile(c, r, ".")
@@ -825,6 +829,53 @@ class RoomEditor:
             self.update(dt)
             self.draw()
         pygame.quit()
+
+
+    # flood fill (jsp ou le ranger)
+
+    def get_fill_neighbors(self, layout: list[str], row: int, col: int) -> list[tuple[int, int]]:
+        north = (row - 1, col)
+        east = (row, col + 1)
+        south = (row + 1, col)
+        west = (row, col - 1)
+        return [(r, c) for r, c in (north, east, south, west) if 0 <= r < len(layout) and 0 <= c < len(layout[r]) and layout[r][c] != "W"]
+
+    
+    def find_fill_region(self, layout: list[str], row: int, col: int) -> set[tuple[int, int]]:
+        to_visit = [(row, col)]
+        visited = {(row, col)}
+
+        while to_visit:
+            r, c = to_visit.pop()
+            if r in (0, len(layout) - 1) or c in (0, len(layout[r]) - 1):
+                return set()
+            for pos in self.get_fill_neighbors(layout, r, c):
+                if pos not in visited:
+                    visited.add(pos)
+                    to_visit.append(pos)
+
+        return visited
+
+
+    def fill_region(self, row: int, col: int):
+        room = self.get_room()
+        layout = room["layout"]
+        
+        if layout[row][col] != ".":
+            return
+        
+        region = self.find_fill_region(layout, row, col)
+        if not region:
+            return
+
+        self.push_undo()
+
+        grid = [list(line) for line in layout]
+        for r, c in region:
+            if grid[r][c] == ".":
+                grid[r][c] = "F"
+        room["layout"] = ["".join(line) for line in grid]
+    
 
 
 def main():
