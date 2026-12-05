@@ -83,7 +83,7 @@ class Door:
         """Affiche la porte et sa zone d'entrée si le débug est activé."""
         surface.blit(self.image, self.rect)
 
-        if self.is_open:
+        if self.is_open or debug:
             surface.blit(self.upgrade_icon, self.upgrade_rect)
 
         if debug:

@@ -1,4 +1,5 @@
 import pygame
+from core.asset_manager import AssetManager
 from core.constants import (
     COLOR_BG,
     COLOR_HITBOX_DEBUG,
@@ -17,6 +18,8 @@ from entities.player import Player
 from rooms.room_manager import RoomManager
 from entities.interactables.reward_manager import RewardManager
 from scenes.scene import Scene
+from scenes.settings import Settings
+from ui.button_menu import ButtonMenu
 from systems.collision_system import CollisionSystem
 from ui.hud import HUD
 
@@ -49,6 +52,9 @@ class Gameplay(Scene):
 
         # Gestionnaire des rewards
         self.reward_manager = RewardManager()
+        self.debug_upgrade_ids = list(self.reward_manager.data)
+        self.debug_upgrade_index = 0
+        self.debug_upgrade_menu_open = False
 
         # Joueur
         self.player = Player(self.play_surface, self.play_area, self.all_projectiles)
@@ -61,25 +67,38 @@ class Gameplay(Scene):
             play_surface=self.play_surface,
             play_area=self.play_area,
             reward_manager=self.reward_manager,
-            player_upgrades=self.player.upgrades
+            player_upgrades=self.player.upgrades,
+            attack_element=self.player.attack_element
         )
         self.transitioning = False
 
         # Interface HUD
         self.hud = HUD(self.game.screen.get_size())
+        
+        self.paused = False
+        self.pause_overlay = pygame.Surface((screen_w, screen_h), pygame.SRCALPHA)
+        self.pause_overlay.fill((0, 0, 0, 155))
+
+        self.pause_menu = ButtonMenu(
+            names=("reprendre", "parametres", "menu"),
+            center=(screen_w // 2, screen_h // 2),
+            button_height=max(1, screen_h // 10),
+            gap=screen_h // 40,
+        )
 
     def restart_game(self):
         """Réinitialise la partie après un Game Over."""
         self.all_projectiles.empty()
-        self.current_room = self.room_manager.reset(self.play_surface, self.play_area, self.reward_manager, self.player.upgrades)
-        self.player = Player(self.play_surface, self.play_area)
+        self.player = Player(self.play_surface, self.play_area, self.all_projectiles)
+        self.current_room = self.room_manager.reset(self.play_surface, self.play_area, self.reward_manager, self.player.upgrades, self.player.attack_element)
         self.hud.reset_game_over()
 
     def advance_to_next_room(self):
         """Passe à la salle suivante tout en conservant l'état du joueur."""
         self.player.player_projectiles.empty()
         self.all_projectiles.empty()
-        self.current_room = self.room_manager.next_room(self.play_surface, self.play_area, self.reward_manager, self.player.upgrades)
+        self.player.spawn_arcanic_crystal(self.all_projectiles)
+        self.current_room = self.room_manager.next_room(self.play_surface, self.play_area, self.reward_manager, self.player.upgrades, self.player.attack_element)
         # Recentrer le joueur sur la nouvelle salle
         self.player.rect.center = self.play_surface.get_rect().center
         self.player.sync_hitbox()
@@ -92,22 +111,104 @@ class Gameplay(Scene):
             self.player.add_upgrade(door.reward_id, self.reward_manager.data[door.reward_id])
             self.advance_to_next_room()
 
+
+    def _handle_spells(self, event: pygame.event.Event):
+        if self.player.dead:
+            return
+
+        spell = None
+
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_j:
+                spell = self.player.spell_1
+            elif event.key == pygame.K_k:
+                spell = self.player.spell_2
+
+        elif event.type == pygame.JOYBUTTONDOWN:
+            if event.button == 1:
+                spell = self.player.spell_1
+            elif event.button == 2:
+                spell = self.player.spell_2
+
+        if spell is not None:
+            spell.cast(self.player, self.current_room)
+
     def handle_events(self, event: pygame.event.Event):
         super().handle_events(event)
 
+        if self.player.dead:
+            choice = self.hud.handle_game_over_event(event)
+            if choice == "reessayer":
+                self.restart_game()
+            elif choice == "menu":
+                from scenes.main_menu import MainMenu
+                self.game.change_scene(MainMenu(self.game))
+
+            return
+
         if event.type == pygame.KEYDOWN:
+            # Touche ECHAP : menu pause
+            if event.key == pygame.K_ESCAPE:
+                self.paused = not self.paused
+                if self.paused:
+                    self.pause_menu.selected_index = 0
+                    self.pause_menu.stick_ready = True
+                return
+
+            if self.paused:
+                choice = self.pause_menu.handle_event(event)
+                if choice == "reprendre":
+                    self.paused = False
+                elif choice == "parametres":
+                    self.game.change_scene(Settings(self.game, self))
+                elif choice == "menu":
+                    from scenes.main_menu import MainMenu
+                    self.game.change_scene(MainMenu(self.game))
+                return
+
+
             # Touche F3 : bascule du mode débug
-            if event.key == pygame.K_F3 or event.key == pygame.K_3:
+            elif event.key == pygame.K_F3 or event.key == pygame.K_3:
                 if DEBUG_MODE:
                     DEBUG_MODE.pop()
+                    self.debug_upgrade_menu_open = False
                 else:
                     DEBUG_MODE.append(1)
 
-            # Touche R : recommencer
-            elif event.key == pygame.K_r and self.player.dead:
-                self.restart_game()
+            # Touche V : menu pour prendre des upgrade
+            elif event.key == pygame.K_v and DEBUG_MODE and not self.player.dead:
+                if self.debug_upgrade_ids:
+                    self.debug_upgrade_menu_open = not self.debug_upgrade_menu_open
+
+            elif self.debug_upgrade_menu_open:
+                count = len(self.debug_upgrade_ids)
+
+                if event.key == pygame.K_LEFT:
+                    self.debug_upgrade_index = (self.debug_upgrade_index - 1) % count
+
+                elif event.key == pygame.K_RIGHT:
+                    self.debug_upgrade_index = (self.debug_upgrade_index + 1) % count
+
+                elif event.key == pygame.K_RETURN:
+                    upgrade_id = self.debug_upgrade_ids[self.debug_upgrade_index]
+                    data = self.reward_manager.data[upgrade_id]
+                    self.player.add_upgrade(upgrade_id, data)
+                    self.debug_upgrade_menu_open = False
+                return
+
+            # Touche B : clear la salle
+            elif event.key == pygame.K_b and DEBUG_MODE:
+                room = self.current_room
+                room.all_enemies.clear()
+                for enemy in room.enemies.sprites():
+                    enemy.kill()
+
+        self._handle_spells(event)
 
     def update(self, dt: float):
+        if self.debug_upgrade_menu_open or self.paused:
+            return
+
         # En cas de mort du joueur, seule son animation finale et le fondu continuent
         if self.player.dead:
             self.player.animate(dt)
@@ -168,12 +269,14 @@ class Gameplay(Scene):
             for proj in self.all_projectiles:
                 pygame.draw.rect(self.play_surface, COLOR_HITBOX_DEBUG, proj.hitbox, 1)
 
+
         # 5. Affichage de la surface de jeu sur l'écran principal
         self.game.screen.blit(self.play_surface, (self.offset_x, self.offset_y))
 
         # 6. Éléments d'interface HUD
         self.hud.draw_health_bar(self.game.screen, self.player.hp, self.player.max_hp)
         self.hud.draw_attack_cooldown(self.game.screen, self.player.shoot_timer, self.player.shoot_cooldown)
+        self.hud.draw_spell_cooldowns(self.game.screen,self.player.spell_1,self.player.spell_2)
 
         total_rooms = self.room_manager.get_room_count(self.room_manager.current_tier)
         self.hud.draw_room_info(
@@ -194,3 +297,13 @@ class Gameplay(Scene):
         fps = self.game.clock.get_fps()
         total_entities = 1 + len(self.current_room.enemies) + len(self.current_room.obstacles) + len(self.all_projectiles)
         self.hud.draw_debug_overlay(self.game.screen, fps, total_entities, DEBUG_MODE)
+
+        if self.debug_upgrade_menu_open:
+            upgrade_id = self.debug_upgrade_ids[self.debug_upgrade_index]
+            name = self.reward_manager.data[upgrade_id].get("name", upgrade_id)
+            self.hud.draw_debug_upgrade_menu(self.game.screen, name)
+
+        # 9. Pause menu
+        if self.paused:
+            self.game.screen.blit(self.pause_overlay, (0, 0))
+            self.pause_menu.draw(self.game.screen)

@@ -1,4 +1,5 @@
 import pygame
+from ui.button_menu import ButtonMenu
 from core.asset_manager import AssetManager
 from core.constants import COLOR_COOLDOWN_OVERLAY, COLOR_HP_BAR, COLOR_WHITE
 
@@ -28,6 +29,13 @@ class HUD:
         self.game_over_image = AssetManager.get_image(
             "assets/scenes/game_over.png",
             scale=screen_size
+        )
+        # Button de game over
+        self.game_over_menu = ButtonMenu(
+            names=("reessayer", "menu"),
+            center=(self.screen_width // 2, self.screen_height * 3 // 4),
+            button_height=max(1, self.screen_height // 11),
+            gap=self.screen_height // 50,
         )
 
     def draw_health_bar(self, screen: pygame.Surface, current_hp: int, max_hp: int):
@@ -81,6 +89,35 @@ class HUD:
             pygame.draw.rect(self.alpha_layer_attack, COLOR_COOLDOWN_OVERLAY, overlay_rect)
             screen.blit(self.alpha_layer_attack, (x, y))
 
+    def draw_spell_cooldowns(self, screen: pygame.Surface, spell_1, spell_2):
+        size = 80
+        gap = 16
+        font = AssetManager.get_font(None, 24)
+
+        attack_rect = self.attack_image.get_rect(midbottom=(screen.get_width() // 2, screen.get_height() - 25))
+        slots = [
+            (spell_1, "J", attack_rect.left - gap - size),
+            (spell_2, "K", attack_rect.right + gap),
+        ]
+
+        for spell, key, x in slots:
+            rect = pygame.Rect(x, 0, size, size)
+            rect.centery = attack_rect.centery
+            pygame.draw.rect(screen, (25, 25, 30), rect)
+            if spell is not None:
+                icon = AssetManager.get_image(f"assets/rewards/upgrade_icons/{spell.upgrade_id}.png",scale=rect.size)
+                screen.blit(icon, rect)
+                if spell.cooldown > 0 and spell.cooldown_remaining > 0:
+                    ratio = min(1.0, spell.cooldown_remaining / spell.cooldown)
+                    height = round(rect.height * ratio)
+                    if height > 0:
+                        overlay = pygame.Surface((rect.width, height), pygame.SRCALPHA)
+                        overlay.fill(COLOR_COOLDOWN_OVERLAY)
+                        screen.blit(overlay, (rect.left, rect.bottom - height))
+            pygame.draw.rect(screen, (150, 150, 160), rect, width=2)
+            label = font.render(key, True, COLOR_WHITE)
+            screen.blit(label, label.get_rect(midtop=(rect.centerx, rect.bottom + 4)))
+
     def draw_room_info(self, screen: pygame.Surface, tier: int, room_id: int, total_rooms: int, enemy_count: int, is_cleared: bool):
         """Affiche les informations d'étage, de salle et d'objectifs."""
         font = AssetManager.get_font(None, 26)
@@ -101,10 +138,7 @@ class HUD:
         screen.blit(self.game_over_image, (0, 0))
 
         if self.game_over_alpha >= 180:
-            font = AssetManager.get_font(None, 32)
-            retry_text = font.render("Appuyez sur [R] pour recommencer", True, (255, 230, 150))
-            rect = retry_text.get_rect(center=(screen.get_width() // 2, screen.get_height() - 80))
-            screen.blit(retry_text, rect)
+            self.game_over_menu.draw(screen)
 
     def draw_debug_overlay(self, screen: pygame.Surface, fps: float, entity_count: int, debug_active: bool):
         """Affiche des indicateurs de performance et d'état débug."""
@@ -113,6 +147,19 @@ class HUD:
         txt = font.render(f"FPS: {fps:.0f} | Entités: {entity_count} | [F3] Débug: {status}", True, (150, 255, 150))
         screen.blit(txt, (screen.get_width() - txt.get_width() - 20, 15))
 
+
+    def draw_debug_upgrade_menu(self, screen: pygame.Surface, name: str):
+        font = AssetManager.get_font(None, 32)
+        label = font.render(f"<  {name}  >     Entrée : obtenir     V : fermer", True, "white", "black")
+        screen.blit(label, label.get_rect(center=screen.get_rect().center))
+
+    def handle_game_over_event(self, event):
+        if self.game_over_alpha >= 180:
+            return self.game_over_menu.handle_event(event)
+        return None
+
     def reset_game_over(self):
         """Réinitialise l'opacité du fondu de mort."""
         self.game_over_alpha = 0.0
+        self.game_over_menu.selected_index = 0
+        self.game_over_menu.stick_ready = True

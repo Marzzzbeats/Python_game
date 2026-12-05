@@ -17,8 +17,9 @@ from core.constants import (
     PLAYER_BASE_SHARD_AMOUNT
 )
 from entities.projectiles.player_projectiles import ATTACK_TYPE_CLASS
+from entities.projectiles.player_projectiles.arcanic_crystal import ArcanicCrystal
 from systems.collision_system import CollisionSystem
-
+from spells import Spell, create_spell
 
 class Player(pygame.sprite.Sprite):
     """Entité Joueur avec contrôles (AZERTY/QWERTY/Manette), animations et tir."""
@@ -64,11 +65,18 @@ class Player(pygame.sprite.Sprite):
         self.dead = False
         self.can_repsawn = False
 
+        self.shoot_timer_multiplier = 1.0
+        self.speed_multiplier = 1.0
+
+        self.spell_1: Spell | None = None
+        self.spell_2: Spell | None = None
+
 
         self.upgrades: dict[str, int] = {}
         self.upgrades_data = {}
 
         self.attack_type = ATTACK_TYPE_CLASS["Base"]
+        self.attack_element = None
         self.shot_pattern = self._get_shot_pattern()
 
         # Invulnérabilité temporaire après dégâts
@@ -219,16 +227,15 @@ class Player(pygame.sprite.Sprite):
 
     def take_damage(self, amount: int, debug: bool):
         """Inflige des dégâts avec délai d'invulnérabilité."""
-        if debug or self.invulnerable_timer > 0:
+        shield_active = any(type(spell).__name__ == "ShieldSpell" and spell.remaining_duration > 0 for spell in (self.spell_1, self.spell_2))
+        if debug or self.invulnerable_timer > 0 or shield_active:
             return
 
         self.hp -= floor(amount * (1 - self.shield))
         self.invulnerable_timer = self.invulnerable_duration
 
         if self.hp <= 0:
-            print("res avant wsh\n\n\n")
             if self.can_repsawn == True:
-                print("res")
                 self.hp = self.max_hp
                 self.state = "respawning"
                 self.can_repsawn = False
@@ -242,7 +249,7 @@ class Player(pygame.sprite.Sprite):
         """Restaure une proportion des PV maximum."""
         if self.dead:
             return
-        self.hp = round(min(self.max_hp, self.hp + self.damage * amount))
+        self.hp = round(min(self.max_hp, self.hp + self.hp * amount))
 
     def shoot(self, target_group: pygame.sprite.Group):
         """Crée un projectile dirigé selon l'orientation du joueur."""
@@ -308,8 +315,9 @@ class Player(pygame.sprite.Sprite):
 
 
     def _change_attack_type(self, upgrade_id) -> None:
-        attack_type: str = self.upgrades_data[upgrade_id]["attack_type"]
-        self.attack_type = ATTACK_TYPE_CLASS[attack_type]
+        data = self.upgrades_data[upgrade_id]
+        self.attack_type = ATTACK_TYPE_CLASS[data["attack_type"]]
+        self.attack_element = data.get("element")
 
 
     def _recalculate_stats(self) -> None:
@@ -347,6 +355,26 @@ class Player(pygame.sprite.Sprite):
             case "second_life":
                 self.can_repsawn = True
 
+    def _bind_spell(self, upgrade_id: str) -> None:
+            spell = create_spell(upgrade_id)
+            spell.upgrade_id = upgrade_id
+            if self.spell_1 is None:
+                self.spell_1 = spell
+            elif self.spell_2 is None:
+                self.spell_2 = spell
+
+    def _get_equipped_elements(self) -> set[str]:
+            elements = set()
+            if self.attack_element is not None:
+                elements.add(self.attack_element)
+            for spell in (self.spell_1, self.spell_2):
+                if spell is None:
+                    continue
+                element = self.upgrades_data[spell.upgrade_id].get("element")
+                if element is not None:
+                    elements.add(element)
+            return elements
+
     def add_upgrade(self, upgrade_id: str, upgrade_data: dict) -> None:
         """Ajoute un upgrade et actualise les stats."""
         self.upgrades_data[upgrade_id] = upgrade_data.copy()
@@ -360,7 +388,7 @@ class Player(pygame.sprite.Sprite):
             case "attack":
                 self._change_attack_type(upgrade_id)
             case "spell":
-                pass
+                self._bind_spell(upgrade_id)
             case "pattern":
                 self.shot_pattern = self._get_shot_pattern()
 
@@ -380,6 +408,7 @@ class Player(pygame.sprite.Sprite):
 
         # Ralentissement lors du tir continu
         move_speed = self.speed * 0.8 if shoot_pressed else self.speed
+        move_speed = move_speed * self.speed_multiplier
         move_speed = 800 if DEBUG_MODE else move_speed
 
         target_velocity = move_dir * move_speed
@@ -406,25 +435,31 @@ class Player(pygame.sprite.Sprite):
             self.shoot_timer = self.shoot_cooldown
 
     def spawn_arcanic_crystal(self, target_group: pygame.sprite.Group) -> None:
-        for _ in range(self.shard_amount):
-            shard = self.attack_type(
+        for i in range(self.shard_amount):
+            shard = ArcanicCrystal(
                 area=self.play_area,
                 pos=self.hitbox.center,
                 direction=self.look_direction,
+                angle=360/self.shard_amount * i,
                 owner="player",
                 speed=PLAYER_BASE_PROJECTILE_SPEED,
-                damage=100000000 if DEBUG_MODE else self.damage,
+                damage=100000000 if DEBUG_MODE else self.damage//2,
                 img_scale=self.proj_size,
                 source_player=self
             )
+
 
             target_group.add(shard)
             self.player_projectiles.add(shard)
 
     def update(self, dt: float, obstacles: pygame.sprite.Group):
         """Mise à jour principale du joueur."""
+        for spell in (self.spell_1, self.spell_2):
+            if spell is not None:
+                spell.update(dt)
+        
         if self.shoot_timer > 0:
-            self.shoot_timer -= dt
+            self.shoot_timer -= dt * self.shoot_timer_multiplier
 
         if self.invulnerable_timer > 0:
             self.invulnerable_timer -= dt

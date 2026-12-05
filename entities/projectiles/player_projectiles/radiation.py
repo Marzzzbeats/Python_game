@@ -23,7 +23,8 @@ class Radiation(Projectile):
         angle = -math.degrees(math.atan2(dir_vec.y, dir_vec.x)) if dir_vec.length_squared() > 0 else 0
 
         # Récupération et transformation de l'image via l'AssetManager
-        image = AssetManager.get_image("assets/player_projectile/radiation.png", scale_by=0.07*img_scale, rotate=angle)
+        self.base_image = AssetManager.get_image("assets/player_projectile/radiation.png",scale_by=0.07 * img_scale)
+        image = pygame.transform.rotate(self.base_image, angle)
 
         super().__init__(
             play_area=area,
@@ -39,6 +40,9 @@ class Radiation(Projectile):
 
         self.explosion_radius = 150
         self.explosion_damage = damage * 0.5
+
+        self.rotation = angle
+        self.rotation_speed = 180
 
 
     def on_hit(self, enemy, enemies: pygame.sprite.Group, effects: pygame.sprite.Group) -> None:
@@ -62,3 +66,14 @@ class Radiation(Projectile):
 
             if distance <= self.explosion_radius:
                 target.take_damage(self.explosion_damage)
+
+
+    def update(self, dt: float):
+        super().update(dt)
+        self.rotation += self.rotation_speed * dt
+        center = self.rect.center
+
+        self.image = pygame.transform.rotate(self.base_image, self.rotation)
+        self.rect = self.image.get_rect(center=center)
+
+        self.hitbox.center = center
