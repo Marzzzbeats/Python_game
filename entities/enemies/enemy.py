@@ -159,7 +159,7 @@ class Enemy(pygame.sprite.Sprite):
         surface.blit(image_to_draw, self.rect)
         self.draw_health_bar(surface)
 
-    def update(self, dt: float, obstacles=None, player=None, play_area: pygame.Rect | None = None, projectile_group: pygame.sprite.Group | None = None):
+    def update(self, dt: float, surface, obstacles=None, player=None, play_area: pygame.Rect | None = None, projectile_group: pygame.sprite.Group | None = None):
         """Méthode de mise à jour générale à surcharger par les ennemis concrets."""
         self.update_slow(dt)
         self.update_burn(dt)

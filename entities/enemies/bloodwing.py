@@ -43,8 +43,8 @@ class Bloodwing(Enemy):
 
         self.radius = 200
 
-    def update(self, dt: float, obstacles=None, player=None, play_area: pygame.Rect | None = None, projectile_group: pygame.sprite.Group | None = None):
-        super().update(dt, player, play_area, projectile_group)
+    def update(self, dt: float, surface=None, obstacles=None, player=None, play_area: pygame.Rect | None = None, projectile_group: pygame.sprite.Group | None = None):
+        super().update(dt, surface, player, play_area, projectile_group)
 
         if player is None or player.dead or self.is_dead:
             return

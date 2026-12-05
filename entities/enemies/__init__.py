@@ -3,6 +3,7 @@ from .cinder_imp import CinderImp
 from .gorehound import Gorehound
 from .bloodwing import Bloodwing
 from .spikeborn import Spikeborn
+from .blight_brewer import BlightBrewer
 
 # Registre des classes d'ennemis instanciables depuis rooms.json
 ENEMIES_CLASS = {
@@ -10,6 +11,7 @@ ENEMIES_CLASS = {
     "Gorehound": Gorehound,
     "Bloodwing": Bloodwing,
     "Spikeborn": Spikeborn,
+    "BlightBrewer": BlightBrewer
 }
 
 
