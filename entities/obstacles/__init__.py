@@ -29,7 +29,7 @@ def create_obstacle(symbol_or_name: str, grid_x: int, grid_y: int, play_surface,
     if cls is Wall:
         return cls(grid_x, grid_y, play_surface, layout, tile_size)
     if cls is not None:
-        return cls(grid_x, grid_y, play_surface)
+        return cls(grid_x, grid_y, play_surface, tile_size)
     return None
 
 
