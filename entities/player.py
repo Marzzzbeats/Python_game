@@ -72,6 +72,7 @@ class Player(pygame.sprite.Sprite):
         self.spell_1: Spell | None = None
         self.spell_2: Spell | None = None
 
+        self.active_decoy = None
 
         self.upgrades: dict[str, int] = {}
         self.upgrades_data = {}
@@ -213,6 +214,12 @@ class Player(pygame.sprite.Sprite):
         if not self.play_area.contains(future_hitbox):
             return False
         return not CollisionSystem.check_obstacle_collision(future_hitbox, obstacles)
+
+    
+    def get_target_position(self):
+        if self.active_decoy is not None and self.active_decoy.alive():
+            return self.active_decoy.rect.center
+        return self.rect.center
 
     def move(self, dx: float, dy: float, obstacles: pygame.sprite.Group):
         """Déplace le joueur avec glissement indépendant sur les axes X et Y contre les obstacles."""
@@ -492,7 +499,12 @@ class Player(pygame.sprite.Sprite):
         aim_pos = self.rect.center + self.look_direction * aim_dist
         pygame.draw.circle(target, COLOR_WHITE, (round(aim_pos.x), round(aim_pos.y)), 6, 2)
 
-        target.blit(self.image, self.rect)
+
+        image = self.image
+        if self.active_decoy is not None and self.active_decoy.alive():
+            image = self.image.copy()
+            image.set_alpha(110)
+        target.blit(image, self.rect)
 
         if debug:
             pygame.draw.rect(target, COLOR_HITBOX_DEBUG, self.hitbox, 2)

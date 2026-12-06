@@ -5,6 +5,7 @@ from .blood_contract import BloodContract
 from .flash import Flash
 from .shield_spell import ShieldSpell
 from .poison_splash import PoisonSplash
+from .shadow_clone import ShadowCloneSpell 
 
 
 SPELLS_CLASS = {
@@ -13,7 +14,8 @@ SPELLS_CLASS = {
     "blood_contract": BloodContract,
     "flash": Flash,
     "shield_spell": ShieldSpell,
-    "poison_splash": PoisonSplash
+    "poison_splash": PoisonSplash,
+    "shadow_clone": ShadowCloneSpell
 }
 
 

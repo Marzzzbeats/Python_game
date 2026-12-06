@@ -31,6 +31,10 @@
                         {
                             "class": "Gorehound",
                             "count": 2
+                        },
+                        {
+                            "class": "BlightBrewer",
+                            "count": 2
                         }
                     ],
                     "layout": [

@@ -52,9 +52,11 @@ class CinderImp(Enemy):
         if player is None or player.dead or self.is_dead:
             return
 
+        player_pos = player.get_target_position()
+
         # IA de déplacement : garde ses distances
-        dist = self.distance_to(player.rect.center)
-        direction = self.get_direction_to(player.rect.center)
+        dist = self.distance_to(player_pos)
+        direction = self.get_direction_to(player_pos)
 
         move_speed = self.speed * self.slow_multiplier
         if dist < self.preferred_distance - 60:
@@ -68,5 +70,5 @@ class CinderImp(Enemy):
         self.shoot_timer -= dt
         if self.shoot_timer <= 0:
             if projectile_group is not None and hasattr(player, "play_surface"):
-                self.shoot(player.rect.center, play_area, projectile_group)
+                self.shoot(player_pos, play_area, projectile_group)
             self.shoot_timer = self.shoot_cooldown

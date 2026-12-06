@@ -183,5 +183,13 @@
         "description": "Lache une flasque de poison sur le sol.",
         "cooldown": 10.0,
         "max_stacks": 1
+    },
+    "shadow_clone": {
+        "type": "spell",
+        "family": "spell",
+        "name": "Leurre",
+        "description": "Laisse un double immobile et rend le mage translucide pendant 4 secondes.",
+        "cooldown": 10.0,
+        "max_stacks": 1
     }
 }

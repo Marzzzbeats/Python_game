@@ -50,7 +50,7 @@ class Bloodwing(Enemy):
             return
 
         self.angle_offset += dt * 3.0
-        direction = self.get_direction_to(player.rect.center)
+        direction = self.get_direction_to(player.get_target_position())
 
         # Mouvement ondulant sinusoïdal
         tangent = pygame.Vector2(-direction.y, direction.x) * math.sin(self.angle_offset) * 0.7

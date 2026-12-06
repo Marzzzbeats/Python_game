@@ -45,7 +45,7 @@ class Spikeborn(Enemy):
             return
 
         if not self.attacking : #stoppe le déplacement de l'ennnemi quand il attaque
-            direction = self.get_direction_to(player.rect.center)
+            direction = self.get_direction_to(player.get_target_position())
             self.update_position(direction * self.speed * dt, obstacles, play_area)
 
         if self.shoot_timer > 0:

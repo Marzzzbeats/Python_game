@@ -32,7 +32,7 @@ class BlightBrewer(Enemy):
             return
 
 
-        direction = self.get_direction_to(player.rect.center)
+        direction = self.get_direction_to(player.get_target_position())
         self.update_position(direction * self.speed * dt, obstacles, play_area)
 
         
