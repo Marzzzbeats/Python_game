@@ -48,7 +48,6 @@ class Flask(Projectile):
 
         #Partie au sol 
         self.elapsed_time += dt
-        print(self.elapsed_time)
         if self.elapsed_time >= self.lifetime:
             self.kill()
             self._reset_hit_enemies()

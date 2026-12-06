@@ -85,7 +85,6 @@ class Spikeborn(Enemy):
 
         image = AssetManager.get_image("assets/enemy_projectile/placeholder_spikeborn.png", scale_by=2.0)
         for co in coordinates :
-            print("ok")
             surface.blit(image, co)
 
     def draw(self, surface: pygame.Surface):
