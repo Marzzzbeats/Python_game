@@ -22,6 +22,8 @@ from entities.projectiles.player_projectiles.arcanic_crystal import ArcanicCryst
 from systems.collision_system import CollisionSystem
 from spells import Spell, create_spell
 
+from random import randint
+
 class Player(pygame.sprite.Sprite):
     """Entité Joueur avec contrôles (AZERTY/QWERTY/Manette), animations et tir."""
 
@@ -249,6 +251,7 @@ class Player(pygame.sprite.Sprite):
                 self.hp = self.max_hp
                 self.state = "respawning"
                 self.can_repsawn = False
+                self.dead = False
                 self.invulnerable_timer = 3.0
                 SoundManager.play("player_death")
             else:
@@ -375,6 +378,12 @@ class Player(pygame.sprite.Sprite):
                 self.spell_1 = spell
             elif self.spell_2 is None:
                 self.spell_2 = spell
+            else:
+                match randint(0, 1):
+                    case 0:
+                        self.spell_1 = spell
+                    case 1:
+                        self.spell_2 = spell
 
     def _get_equipped_elements(self) -> set[str]:
             elements = set()

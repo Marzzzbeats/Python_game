@@ -42,7 +42,7 @@
     "shield": {
         "type": "stat",
         "family": "basic",
-        "name": "Bouclier",
+        "name": "Résistance",
         "stat": "shield",
         "bonus": 0.05,
         "max_stacks": 4

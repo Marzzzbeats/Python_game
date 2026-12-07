@@ -25,6 +25,11 @@ class RoomManager:
         """Nombre de salles disponibles pour le palier donné."""
         tier_data = self.data.get("tiers", {}).get(str(tier), {})
         return len(tier_data.get("rooms", []))
+    
+    def get_tier_count(self) -> int:
+        """Nombre de tier disponibles."""
+        tier_data = self.data.get("tiers", {})
+        return len(tier_data)
 
     def create_room(self, tier: int, room_index: int, play_surface: pygame.Surface, play_area: pygame.Rect, reward_manager, player_upgrades: dict, attack_element: str | None) -> Room:
         """Instancie la salle correspondant au tier et à l'index donnés."""
@@ -44,10 +49,14 @@ class RoomManager:
     def next_room(self, play_surface: pygame.Surface, play_area: pygame.Rect, reward_manager, player_upgrades: dict, attack_element: str | None) -> Room:
         """Passe à la salle suivante."""
         self.current_room_index += 1
+        max_tier = self.get_tier_count()
         max_rooms = self.get_room_count(self.current_tier)
         if self.current_room_index >= max_rooms:
             # Si toutes les salles du tier sont finies, recommence ou passe au tier suivant
             self.current_room_index = 0
+            self.current_tier += 1
+            if self.current_tier >= max_tier:
+                self.current_tier = 0
 
         return self.create_room(self.current_tier, self.current_room_index, play_surface, play_area, reward_manager, player_upgrades, attack_element)
 
