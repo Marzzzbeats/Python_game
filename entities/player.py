@@ -330,10 +330,12 @@ class Player(pygame.sprite.Sprite):
             self.sprite_direction = "down" if move_dir.y > 0 else "up"
 
 
-    def _change_attack_type(self, upgrade_id) -> None:
-        for upgrade_id in list(self.upgrades):
-            if self.upgrades_data[upgrade_id]["family"] == "attack_type":
-                del self.upgrades[upgrade_id]
+    def _change_attack_type(self, upgrade_id: str) -> None:
+        for old_id in list(self.upgrades):
+            if self.upgrades_data[old_id]["family"] == "attack_type":
+                del self.upgrades[old_id]
+
+        self.upgrades[upgrade_id] = 1
 
         data = self.upgrades_data[upgrade_id]
         self.attack_type = ATTACK_TYPE_CLASS[data["attack_type"]]
@@ -402,9 +404,10 @@ class Player(pygame.sprite.Sprite):
             return elements
 
     def add_upgrade(self, upgrade_id: str, upgrade_data: dict) -> None:
-        """Ajoute un upgrade et actualise les stats."""
         self.upgrades_data[upgrade_id] = upgrade_data.copy()
+        self.upgrades[upgrade_id] = self.upgrades.get(upgrade_id, 0) + 1
         upgrade_type = self.upgrades_data[upgrade_id]["type"]
+
         match upgrade_type:
             case "stat":
                 self._recalculate_stats()
@@ -416,8 +419,7 @@ class Player(pygame.sprite.Sprite):
                 self._bind_spell(upgrade_id)
             case "pattern":
                 self.shot_pattern = self._get_shot_pattern()
-                
-        self.upgrades[upgrade_id] = self.upgrades.get(upgrade_id, 0) + 1
+
         SoundManager.play("upgrade")
 
     def handle_inputs(self, dt: float, obstacles: pygame.sprite.Group, global_projectiles: pygame.sprite.Group):

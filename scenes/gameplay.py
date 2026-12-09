@@ -245,7 +245,7 @@ class Gameplay(Scene):
         self._handle_spells(event)
 
     def update(self, dt: float):
-        if self.debug_upgrade_menu_open or self.paused:
+        if self.debug_upgrade_menu_open or self.tab_open:
             return
 
         # En cas de mort du joueur, seule son animation finale et le fondu continuent
