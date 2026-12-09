@@ -147,6 +147,46 @@ class HUD:
         txt = font.render(f"FPS: {fps:.0f} | Entités: {entity_count} | [F3] Débug: {status}", True, (150, 255, 150))
         screen.blit(txt, (screen.get_width() - txt.get_width() - 20, 15))
 
+    
+    def draw_tab(self, screen: pygame.Surface, player_upgrades: dict[str, int]):
+        """Affiche les upgrades du player."""
+        size = 80
+        gap = 16
+        font = AssetManager.get_font(None, 24)
+
+        inner_rect = pygame.Rect(
+            self.screen_width * 0.2,
+            self.screen_height * 0.2,
+            self.screen_width * 0.6,
+            self.screen_height * 0.6
+        )
+
+        cell_width = 120
+        cell_height = size + 2 * font.get_linesize() + gap
+
+        cols = max(1, (inner_rect.width + gap) // (cell_width + gap))
+        for idx, (name, amount) in enumerate(player_upgrades.items()):
+            col = idx % cols
+            row = idx // cols
+
+            x = inner_rect.x + col * (cell_width + gap)
+            y = inner_rect.y + row * cell_height
+
+            upgrade_rect = pygame.Rect(x, y, size, size)
+            upgrade_rect.centerx = x + cell_width // 2
+
+            icon = AssetManager.get_image(f"assets/rewards/upgrade_icons/{name}.png", scale=upgrade_rect.size)
+
+            txt_name = font.render(name, True, (255, 255, 255))
+            txt_amount = font.render(f"x{amount}", True, (150, 255, 150))
+
+            name_rect = txt_name.get_rect(midtop=upgrade_rect.midbottom)
+            amount_rect = txt_amount.get_rect(midtop=name_rect.midbottom)
+
+            screen.blit(icon, upgrade_rect)
+            screen.blit(txt_name, name_rect)
+            screen.blit(txt_amount, amount_rect)
+
 
     def draw_debug_upgrade_menu(self, screen: pygame.Surface, name: str):
         font = AssetManager.get_font(None, 32)

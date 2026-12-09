@@ -45,7 +45,8 @@ class BlightBrewer(Enemy):
     def attack(self, dt:float, surface, obstacles=None, player=None, play_area = None, projectile_group = None):
 
         start_pos = pygame.Vector2(self.rect.center)
-        target_pos = pygame.Vector2(player.rect.centerx + random.randint(-self.radius, self.radius), player.rect.centery + random.randint(-self.radius, self.radius))
+        x, y = player.get_target_position()
+        target_pos = pygame.Vector2(x + random.randint(-self.radius, self.radius), y + random.randint(-self.radius, self.radius))
 
         if play_area is not None:
             target_pos.x = max(play_area.left +16, min(play_area.right-16, target_pos.x))   

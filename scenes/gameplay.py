@@ -86,6 +86,9 @@ class Gameplay(Scene):
             gap=screen_h // 40,
         )
 
+        self.tab_open = False
+
+
     def restart_game(self):
         """Réinitialise la partie après un Game Over."""
         self.all_projectiles.empty()
@@ -199,10 +202,10 @@ class Gameplay(Scene):
                 room.all_enemies.clear()
                 for enemy in room.enemies.sprites():
                     enemy.kill()
+            
+            elif event.key == pygame.K_TAB:
+                self.tab_open = not self.tab_open
 
-            # Touche R : recommencer
-            elif event.key == pygame.K_r and self.player.dead:
-                self.restart_game()
 
         elif event.type == pygame.JOYBUTTONDOWN:
             # Bouton 8 : bascule du mode débug
@@ -343,3 +346,9 @@ class Gameplay(Scene):
         if self.paused:
             self.game.screen.blit(self.pause_overlay, (0, 0))
             self.pause_menu.draw(self.game.screen)
+
+
+        # 10. Tab menu
+        if self.tab_open:
+            self.game.screen.blit(self.pause_overlay, (0, 0))
+            self.hud.draw_tab(self.game.screen, player_upgrades=self.player.upgrades)
