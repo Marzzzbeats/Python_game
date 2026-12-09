@@ -1,6 +1,7 @@
 import json
 import os
 import pygame
+from random import randint
 from rooms.room import Room
 
 
@@ -46,21 +47,19 @@ class RoomManager:
         room_data = rooms[safe_index]
         return Room(room_data, play_surface, play_area, reward_manager, player_upgrades, attack_element)
 
-    def next_room(self, play_surface: pygame.Surface, play_area: pygame.Rect, reward_manager, player_upgrades: dict, attack_element: str | None) -> Room:
+    def next_room(self, play_surface: pygame.Surface, play_area: pygame.Rect, reward_manager, player_upgrades: dict, attack_element: str | None) -> Room | None:
         """Passe à la salle suivante."""
-        self.current_room_index += 1
-        max_tier = self.get_tier_count()
+        if self.current_tier + 1 >= self.get_tier_count():
+            return None
+        
+        self.current_tier += 1
         max_rooms = self.get_room_count(self.current_tier)
-        if self.current_room_index >= max_rooms:
-            # Si toutes les salles du tier sont finies, recommence ou passe au tier suivant
-            self.current_room_index = 0
-            self.current_tier += 1
-            if self.current_tier >= max_tier:
-                self.current_tier = 0
-
+        self.current_room_index = randint(0, max_rooms-1)
+        
         return self.create_room(self.current_tier, self.current_room_index, play_surface, play_area, reward_manager, player_upgrades, attack_element)
 
     def reset(self, play_surface: pygame.Surface, play_area: pygame.Rect, reward_manager, player_upgrades: dict, attack_element: str | None) -> Room:
         """Réinitialise la progression à la première salle."""
         self.current_room_index = 0
+        self.current_tier = 0
         return self.create_room(self.current_tier, self.current_room_index, play_surface, play_area, reward_manager, player_upgrades, attack_element)

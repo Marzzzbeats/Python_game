@@ -71,6 +71,7 @@ class Gameplay(Scene):
             attack_element=self.player.attack_element
         )
         self.transitioning = False
+        self.victory = False
 
         # Interface HUD
         self.hud = HUD(self.game.screen.get_size())
@@ -91,6 +92,7 @@ class Gameplay(Scene):
 
     def restart_game(self):
         """Réinitialise la partie après un Game Over."""
+        self.victory = False
         self.all_projectiles.empty()
         self.player = Player(self.play_surface, self.play_area, self.all_projectiles)
         self.current_room = self.room_manager.reset(self.play_surface, self.play_area, self.reward_manager, self.player.upgrades, self.player.attack_element)
@@ -101,7 +103,13 @@ class Gameplay(Scene):
         self.player.player_projectiles.empty()
         self.all_projectiles.empty()
         self.player.spawn_arcanic_crystal(self.all_projectiles)
-        self.current_room = self.room_manager.next_room(self.play_surface, self.play_area, self.reward_manager, self.player.upgrades, self.player.attack_element)
+
+        next_room = self.room_manager.next_room(self.play_surface, self.play_area, self.reward_manager,self.player.upgrades, self.player.attack_element)
+        if next_room is None:
+            self.victory = True
+            return
+        self.current_room = next_room 
+               
         # Recentrer le joueur sur la nouvelle salle
         self.player.rect.center = self.play_surface.get_rect().center
         self.player.sync_hitbox()
@@ -139,7 +147,7 @@ class Gameplay(Scene):
     def handle_events(self, event: pygame.event.Event):
         super().handle_events(event)
 
-        if self.player.dead:
+        if self.player.dead or self.victory:
             choice = self.hud.handle_game_over_event(event)
             if choice == "reessayer":
                 self.restart_game()
@@ -249,7 +257,7 @@ class Gameplay(Scene):
             return
 
         # En cas de mort du joueur, seule son animation finale et le fondu continuent
-        if self.player.dead:
+        if self.player.dead or self.victory:
             self.player.animate(dt)
             return
 
@@ -328,9 +336,10 @@ class Gameplay(Scene):
         )
 
         # 7. Écran de Game Over si le joueur est mort
-        if self.player.dead:
+        if self.player.dead or self.victory:
             dt = self.game.clock.get_time() / 1000.0
-            self.hud.draw_game_over(self.game.screen, dt)
+            self.hud.draw_game_over(self.game.screen, dt, victory=self.victory)
+            return
 
         # 8. Overlay de debug FPS / Entités
         fps = self.game.clock.get_fps()

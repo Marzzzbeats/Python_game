@@ -1,8 +1,7 @@
 import pygame
 from core.asset_manager import AssetManager
 from entities.enemies.enemy import Enemy
-from core.constants import ENEMY_BASE_PROJECTILE_DAMAGE, ENEMY_BASE_PROJECTILE_SPEED, ENEMY_BASE_MAX_HP, ENEMY_BASE_SPEED, ENEMY_BASE_CONTACT_DAMAGE
-
+from core.enemy_loader import ENEMY_STATS
 
 class Gorehound(Enemy):
     """Molosse démoniaque rapide fonçant sur le joueur au corps-à-corps."""
@@ -10,9 +9,12 @@ class Gorehound(Enemy):
     def __init__(
         self,
         pos: tuple[float, float] | pygame.Vector2,
-        speed: float = ENEMY_BASE_SPEED*0.8,
-        damage: int = ENEMY_BASE_PROJECTILE_DAMAGE*1.05,
-        max_hp: int = ENEMY_BASE_MAX_HP*1.5,
+        speed: float = ENEMY_STATS["Gorehound"]["speed"],
+        damage: int = ENEMY_STATS["Gorehound"]["damage"],
+        max_hp: int = ENEMY_STATS["Gorehound"]["max_hp"],
+        contact_damage: int = ENEMY_STATS["Gorehound"]["contact_damage"],
+        proj_speed: float = ENEMY_STATS["Gorehound"]["proj_speed"],
+        fire_rate: float = ENEMY_STATS["Gorehound"]["fire_rate"],
     ):
         image = AssetManager.get_image("assets/enemies/gorehound.png", scale_by=0.6)
         super().__init__(
@@ -21,7 +23,7 @@ class Gorehound(Enemy):
             speed=speed,
             damage=damage,
             max_hp=max_hp,
-            contact_damage=1,
+            contact_damage=contact_damage,
             hitbox_scale=0.65
         )
 

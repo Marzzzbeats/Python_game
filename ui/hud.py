@@ -24,12 +24,17 @@ class HUD:
         )
         self.alpha_layer_attack = pygame.Surface(self.attack_image.get_size(), pygame.SRCALPHA)
 
-        # Écran de Game Over
+        # Écrans de Game Over
         self.game_over_alpha = 0.0
-        self.game_over_image = AssetManager.get_image(
-            "assets/scenes/game_over.png",
+        self.defeat_image = AssetManager.get_image(
+            "assets/scenes/defeat.png",
             scale=screen_size
         )
+        self.victory_image = AssetManager.get_image(
+            "assets/scenes/victory.png",
+            scale=screen_size
+        )
+        
         # Button de game over
         self.game_over_menu = ButtonMenu(
             names=("reessayer", "menu"),
@@ -131,11 +136,13 @@ class HUD:
             cleared_surf = large_font.render("SALLE NETTOYÉE !", True, (100, 255, 120))
             screen.blit(cleared_surf, ((screen.get_width() - cleared_surf.get_width()) // 2, 30))
 
-    def draw_game_over(self, screen: pygame.Surface, dt: float):
+    def draw_game_over(self, screen: pygame.Surface, dt: float, victory: bool = False):
         """Anime et affiche l'écran de Game Over en fondu."""
+        image = self.victory_image if victory else self.defeat_image
+
         self.game_over_alpha = min(255.0, self.game_over_alpha + (320.0 + self.game_over_alpha * 0.1) * dt)
-        self.game_over_image.set_alpha(int(self.game_over_alpha))
-        screen.blit(self.game_over_image, (0, 0))
+        image.set_alpha(int(self.game_over_alpha))
+        screen.blit(image, (0, 0))
 
         if self.game_over_alpha >= 180:
             self.game_over_menu.draw(screen)

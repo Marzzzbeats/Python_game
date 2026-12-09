@@ -199,6 +199,7 @@ class RoomEditor:
         if not rooms:
             rooms.append({
                 "id": 0,
+                "name": "Salle sans nom",
                 "enemies": [{"class": "CinderImp", "count": 1}],
                 "layout": ["." * 16 for _ in range(6)],
                 "max_enemies": 3,
@@ -372,6 +373,7 @@ class RoomEditor:
         new_id = max([r.get("id", 0) for r in rooms], default=-1) + 1
         rooms.append({
             "id": new_id,
+            "name": "Salle sans nom",
             "enemies": [{"class": "CinderImp", "count": 1}],
             "layout": ["." * 16 for _ in range(6)],
             "max_enemies": 3,
@@ -421,6 +423,7 @@ class RoomEditor:
         self.data["tiers"][new_tier] = {
             "rooms": [{
                 "id": 0,
+                "name": "Salle sans nom",
                 "enemies": [{"class": "CinderImp", "count": 1}],
                 "layout": ["." * 16 for _ in range(6)],
                 "max_enemies": 3,

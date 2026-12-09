@@ -1,0 +1,50 @@
+{
+    "CinderImp": {
+        "speed": 120.0,
+        "damage": 10,
+        "max_hp": 250,
+        "contact_damage": 10,
+        "proj_speed": 400.0,
+        "fire_rate": 0.5
+    },
+    "Bloodwing": {
+        "speed": 50.0,
+        "damage": 10,
+        "max_hp": 200,
+        "contact_damage": 1,
+        "proj_speed": 200.0,
+        "fire_rate": 0.5
+    },
+    "Gorehound": {
+        "speed": 96.0,
+        "damage": 10.5,
+        "max_hp": 375,
+        "contact_damage": 1,
+        "proj_speed": 0.0,
+        "fire_rate": 0.0
+    },
+    "Spikeborn": {
+        "speed": 84.0,
+        "damage": 12,
+        "max_hp": 300,
+        "contact_damage": 2,
+        "proj_speed": 0.0,
+        "fire_rate": 0.2
+    },
+    "BlightBrewer": {
+        "speed": 84.0,
+        "damage": 12,
+        "max_hp": 300,
+        "contact_damage": 2,
+        "proj_speed": 0.0,
+        "fire_rate": 0.5
+    },
+    "Boss_1": {
+        "speed": 400.0,
+        "damage": 15,
+        "max_hp": 5000,
+        "contact_damage": 12,
+        "proj_speed": 400.0,
+        "fire_rate": 0.5
+    }
+}

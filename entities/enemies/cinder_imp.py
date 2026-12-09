@@ -2,8 +2,7 @@ import pygame
 from core.asset_manager import AssetManager
 from entities.enemies.enemy import Enemy
 from entities.projectiles.enemy_projectile.ball import BallProjectile
-from core.constants import ENEMY_BASE_PROJECTILE_DAMAGE, ENEMY_BASE_PROJECTILE_SPEED, ENEMY_BASE_MAX_HP, ENEMY_BASE_SPEED, ENEMY_BASE_CONTACT_DAMAGE
-
+from core.enemy_loader import ENEMY_STATS
 
 class CinderImp(Enemy):
     """Démon lanceur de boules de feu à distance."""
@@ -11,9 +10,12 @@ class CinderImp(Enemy):
     def __init__(
         self,
         pos: tuple[float, float] | pygame.Vector2,
-        speed: float = ENEMY_BASE_SPEED,
-        damage: int = ENEMY_BASE_PROJECTILE_DAMAGE,
-        max_hp: int = ENEMY_BASE_MAX_HP,
+        speed: float = ENEMY_STATS["CinderImp"]["speed"],
+        damage: int = ENEMY_STATS["CinderImp"]["damage"],
+        max_hp: int = ENEMY_STATS["CinderImp"]["max_hp"],
+        contact_damage: int = ENEMY_STATS["CinderImp"]["contact_damage"],
+        proj_speed: float = ENEMY_STATS["CinderImp"]["proj_speed"],
+        fire_rate: float = ENEMY_STATS["CinderImp"]["fire_rate"],
     ):
         image = AssetManager.get_image("assets/enemies/cinder_imp.png", scale_by=0.6)
         super().__init__(
@@ -22,11 +24,13 @@ class CinderImp(Enemy):
             speed=speed,
             damage=damage,
             max_hp=max_hp,
-            contact_damage=ENEMY_BASE_CONTACT_DAMAGE,
+            contact_damage=contact_damage,
             hitbox_scale=0.6
         )
 
-        self.fire_rate = 0.5  # tirs par seconde
+        self.proj_speed = proj_speed
+
+        self.fire_rate = fire_rate  # tirs par seconde
         self.shoot_cooldown = 1.0 / self.fire_rate
         self.shoot_timer = self.shoot_cooldown * 0.5  # premier tir décalé
 
@@ -41,7 +45,7 @@ class CinderImp(Enemy):
             pos=self.rect.center,
             direction=direction,
             owner="enemy",
-            speed=ENEMY_BASE_PROJECTILE_SPEED,
+            speed=self.proj_speed,
             damage=self.damage
         )
         projectile_group.add(projectile)

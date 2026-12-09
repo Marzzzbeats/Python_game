@@ -3,8 +3,7 @@ from core.asset_manager import AssetManager
 from entities.enemies.enemy import Enemy
 from entities.projectiles.enemy_projectile.spike import Spike
 import random
-from core.constants import ENEMY_BASE_PROJECTILE_DAMAGE, ENEMY_BASE_PROJECTILE_SPEED, ENEMY_BASE_MAX_HP, ENEMY_BASE_SPEED, ENEMY_BASE_CONTACT_DAMAGE
-
+from core.enemy_loader import ENEMY_STATS
 
 class Spikeborn(Enemy):
     """Ennemi lourdement cuirassé, lent mais doté d'une forte résistance."""
@@ -12,9 +11,12 @@ class Spikeborn(Enemy):
     def __init__(
         self,
         pos: tuple[float, float] | pygame.Vector2,
-        speed: float = ENEMY_BASE_SPEED*0.7,
-        damage: int = ENEMY_BASE_PROJECTILE_DAMAGE*1.2,
-        max_hp: int = ENEMY_BASE_MAX_HP*1.2,
+        speed: float = ENEMY_STATS["Spikeborn"]["speed"],
+        damage: int = ENEMY_STATS["Spikeborn"]["damage"],
+        max_hp: int = ENEMY_STATS["Spikeborn"]["max_hp"],
+        contact_damage: int = ENEMY_STATS["Spikeborn"]["contact_damage"],
+        proj_speed: float = ENEMY_STATS["Spikeborn"]["proj_speed"],
+        fire_rate: float = ENEMY_STATS["Spikeborn"]["fire_rate"],
     ):
         image = AssetManager.get_image("assets/enemies/spikeborn.png", scale_by=0.65)
         super().__init__(
@@ -23,7 +25,7 @@ class Spikeborn(Enemy):
             speed=speed,
             damage=damage,
             max_hp=max_hp,
-            contact_damage=2,
+            contact_damage=contact_damage,
             hitbox_scale=0.7
         )
         self.nb_spikes = 5

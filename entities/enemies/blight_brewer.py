@@ -3,20 +3,24 @@ from core.asset_manager import AssetManager
 from entities.enemies.enemy import Enemy
 from entities.projectiles.enemy_projectile.flask import Flask
 import random
-from core.constants import *  
+from core.enemy_loader import ENEMY_STATS
 
 class BlightBrewer(Enemy):
 
-    def __init__(self, 
-                pos : pygame.Vector2 | tuple, 
-                speed: float = ENEMY_BASE_SPEED*0.7,
-                damage: int = ENEMY_BASE_PROJECTILE_DAMAGE*1.2,
-                max_hp: int = ENEMY_BASE_MAX_HP*1.2,
-                ):
+    def __init__(
+        self, 
+        pos : pygame.Vector2 | tuple, 
+        speed: float = ENEMY_STATS["BlightBrewer"]["speed"],
+        damage: int = ENEMY_STATS["BlightBrewer"]["damage"],
+        max_hp: int = ENEMY_STATS["BlightBrewer"]["max_hp"],
+        contact_damage: int = ENEMY_STATS["BlightBrewer"]["contact_damage"],
+        proj_speed: float = ENEMY_STATS["BlightBrewer"]["proj_speed"],
+        fire_rate: float = ENEMY_STATS["BlightBrewer"]["fire_rate"],
+    ):
 
         image = AssetManager.get_image('assets/enemies/blight_brewer.png', scale_by=0.7)
 
-        super().__init__(pos, image, speed, damage, max_hp, contact_damage=2, hitbox_scale=0.7)
+        super().__init__(pos, image, speed, damage, max_hp, contact_damage=contact_damage, hitbox_scale=0.7)
 
         self.radius = 30
         self.owner = "BlightBrewer"

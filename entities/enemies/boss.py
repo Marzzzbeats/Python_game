@@ -6,23 +6,27 @@ from entities.projectiles.enemy_projectile.circle import Circle
 from entities.projectiles.enemy_projectile.flask import Flask
 from entities.projectiles.enemy_projectile.spike import Spike
 from core.asset_manager import AssetManager
-from core.constants import *
 from entities.enemies.enemy import Enemy
 from copy import deepcopy
-
+from core.constants import *
+from core.enemy_loader import ENEMY_STATS
 
 class FinalBoss(Enemy):
 
-    def __init__(self,
-                pos, 
-                speed= ENEMY_BASE_PROJECTILE_SPEED, 
-                damage = BOSS_BASE_PROJECTILE_DAMAGE, 
-                max_hp = BOSS_BASE_MAX_HP, 
-                hitbox_scale = 0.6):
+    def __init__(
+        self,
+        pos, 
+        speed: float = ENEMY_STATS["Boss_1"]["speed"],
+        damage: int = ENEMY_STATS["Boss_1"]["damage"],
+        max_hp: int = ENEMY_STATS["Boss_1"]["max_hp"],
+        contact_damage: int = ENEMY_STATS["Boss_1"]["contact_damage"],
+        proj_speed: float = ENEMY_STATS["Boss_1"]["proj_speed"],
+        fire_rate: float = ENEMY_STATS["Boss_1"]["fire_rate"],
+        hitbox_scale = 0.6
+    ):
 
         image = AssetManager.get_image('./assets/enemies/echo_shade.png', scale_by=0.8)
-        self.contact_damage = ENEMY_BASE_CONTACT_DAMAGE * 1.2 #plus puissant qu'un normal
-
+        self.contact_damage = contact_damage
         super().__init__(pos, image, speed, damage, max_hp, self.contact_damage, hitbox_scale)
 
         #habilities
@@ -30,8 +34,8 @@ class FinalBoss(Enemy):
         self.teleportations = ["teleportNear", "teleportRandom"]
         self.attacks = ["Null", "ball", "spikesRandom", "spikesAround", "xRay", "speedBall", "saussageBall", "waves", "speedWaves"]
 
-
-        self.speeds = {"basic": ENEMY_BASE_SPEED, "medium": ENEMY_BASE_SPEED*1.5, "fast": ENEMY_BASE_SPEED*2}
+        self.proj_speed = proj_speed
+        self.speeds = {"basic": speed, "medium": speed*1.5, "fast": speed*2}
 
         self.change_moove_time = BOSS_BASE_CANGE_MOOVES_TIME
         self.change_attack_time = BOSS_BASE_CANGE_ATTACK_TIME
@@ -93,7 +97,7 @@ class FinalBoss(Enemy):
             pos=self.rect.center,
             direction=direction,
             owner="enemy",
-            speed=ENEMY_BASE_PROJECTILE_SPEED,
+            speed=self.proj_speed,
             damage=self.damage
             )
         projectile_group.add(projectile)

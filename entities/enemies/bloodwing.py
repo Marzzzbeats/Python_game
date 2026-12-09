@@ -4,8 +4,7 @@ import random
 from core.asset_manager import AssetManager
 from entities.enemies.enemy import Enemy
 from entities.projectiles.enemy_projectile import circle
-from core.constants import ENEMY_BASE_PROJECTILE_DAMAGE, ENEMY_BASE_PROJECTILE_SPEED, ENEMY_BASE_MAX_HP, ENEMY_BASE_SPEED, ENEMY_BASE_CONTACT_DAMAGE
-
+from core.enemy_loader import ENEMY_STATS
 
 class Bloodwing(Enemy):
     """Créature volante virevoltante effectuant des piqués vers le joueur."""
@@ -13,9 +12,12 @@ class Bloodwing(Enemy):
     def __init__(
         self,
         pos: tuple[float, float] | pygame.Vector2,
-        speed: float = ENEMY_BASE_SPEED*1.1,
-        damage: int = ENEMY_BASE_PROJECTILE_DAMAGE,
-        max_hp: int = ENEMY_BASE_MAX_HP*0.8,
+        speed: float = ENEMY_STATS["Bloodwing"]["speed"],
+        damage: int = ENEMY_STATS["Bloodwing"]["damage"],
+        max_hp: int = ENEMY_STATS["Bloodwing"]["max_hp"],
+        contact_damage: int = ENEMY_STATS["Bloodwing"]["contact_damage"],
+        proj_speed: float = ENEMY_STATS["Bloodwing"]["proj_speed"],
+        fire_rate: float = ENEMY_STATS["Bloodwing"]["fire_rate"],
     ):
         image = AssetManager.get_image("assets/enemies/bloodwing.png", scale_by=0.6)
         super().__init__(
@@ -24,7 +26,7 @@ class Bloodwing(Enemy):
             speed=speed,
             damage=damage,
             max_hp=max_hp,
-            contact_damage=1,
+            contact_damage=contact_damage,
             hitbox_scale=0.6
         )
 
@@ -38,8 +40,6 @@ class Bloodwing(Enemy):
         self.shoot_timer = 0
 
         self.circles = []
-
-        self.speed = 50.0
 
         self.radius = 200
 

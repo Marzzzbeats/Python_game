@@ -15,7 +15,8 @@ from core.constants import (
     PLAYER_BASE_PROJECTILE_SPEED,
     PLAYER_BASE_PROJECTILE_SIZE,
     PLAYER_BASE_PROJECTILE_SHIELD,
-    PLAYER_BASE_SHARD_AMOUNT
+    PLAYER_BASE_SHARD_AMOUNT,
+    PLAYER_HIT_INVULNERABILITY
 )
 from entities.projectiles.player_projectiles import ATTACK_TYPE_CLASS
 from entities.projectiles.player_projectiles.arcanic_crystal import ArcanicCrystal
@@ -50,6 +51,7 @@ class Player(pygame.sprite.Sprite):
         self.base_speed = PLAYER_BASE_SPEED
         self.speed = self.base_speed
         self.base_max_hp = PLAYER_BASE_MAX_HP
+        self.max_hp_sacrificed = 0
         self.max_hp = self.base_max_hp
         self.hp = self.max_hp
         self.base_damage = PLAYER_BASE_PROJECTILE_DAMAGE
@@ -85,7 +87,7 @@ class Player(pygame.sprite.Sprite):
 
         # Invulnérabilité temporaire après dégâts
         self.invulnerable_timer = 0.0
-        self.invulnerable_duration = 0.6
+        self.invulnerable_duration = PLAYER_HIT_INVULNERABILITY
 
         # Sprites et Animation
         self.sprites = AssetManager.get_player_sprites()
@@ -238,10 +240,10 @@ class Player(pygame.sprite.Sprite):
     def take_damage(self, amount: int, debug: bool):
         """Inflige des dégâts avec délai d'invulnérabilité."""
         shield_active = any(type(spell).__name__ == "ShieldSpell" and spell.remaining_duration > 0 for spell in (self.spell_1, self.spell_2))
-        if debug or self.invulnerable_timer > 0 or shield_active:
+        if debug or self.invulnerable_timer > 0 or shield_active or amount <= 0:
             return
 
-        self.hp -= floor(amount * (1 - self.shield))
+        self.hp -= max(1, floor(amount * (1 - self.shield)))
         self.invulnerable_timer = self.invulnerable_duration
         SoundManager.play("player_hit")
 
@@ -265,6 +267,10 @@ class Player(pygame.sprite.Sprite):
         if self.dead:
             return
         self.hp = round(min(self.max_hp, self.hp + self.hp * amount))
+
+    def sacrifice_max_hp(self, amount: int) -> None:
+        self.max_hp_sacrificed += amount
+        self._recalculate_stats()
 
     def shoot(self, target_group: pygame.sprite.Group):
         """Crée un projectile dirigé selon l'orientation du joueur."""
@@ -345,7 +351,7 @@ class Player(pygame.sprite.Sprite):
     def _recalculate_stats(self) -> None:
         """Recalcule les stats depuis les valeurs de base."""
         self.speed = self.base_speed
-        self.max_hp = self.base_max_hp
+        self.max_hp = self.base_max_hp - self.max_hp_sacrificed
         self.damage = self.base_damage
         self.fire_rate = self.base_fire_rate
         self.proj_size = self.base_proj_size
