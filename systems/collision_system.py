@@ -1,5 +1,6 @@
 import pygame
 from core.constants import DEBUG_MODE
+from entities.projectiles.enemy_projectile.cursed_saussage import CursedSaussage
 
 
 def collide_hitbox(a: pygame.sprite.Sprite, b: pygame.sprite.Sprite) -> bool:
@@ -72,6 +73,8 @@ class CollisionSystem:
 
         for projectile in hits:
             player.take_damage(getattr(projectile, "damage", 1), DEBUG_MODE)
+            if isinstance(projectile, CursedSaussage):
+                player.apply_saussage_effect()
             if not getattr(projectile, "permanent", False):
                 projectile.kill()
 

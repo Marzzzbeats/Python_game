@@ -56,6 +56,7 @@ class Player(pygame.sprite.Sprite):
         self.hp = self.max_hp
         self.base_damage = PLAYER_BASE_PROJECTILE_DAMAGE
         self.damage = self.base_damage
+        self.damage_backup = None
         self.base_fire_rate = PLAYER_BASE_FIRE_RATE
         self.fire_rate = self.base_fire_rate
         self.base_proj_size = PLAYER_BASE_PROJECTILE_SIZE
@@ -84,6 +85,10 @@ class Player(pygame.sprite.Sprite):
         self.attack_type = ATTACK_TYPE_CLASS["Base"]
         self.attack_element = None
         self.shot_pattern = self._get_shot_pattern()
+
+        self.attack_backup = None
+        self.projectile_override = None
+        self.projectile_override_timer = 0
 
         # Invulnérabilité temporaire après dégâts
         self.invulnerable_timer = 0.0
@@ -146,6 +151,7 @@ class Player(pygame.sprite.Sprite):
 
     def _spawn_projectile(self, position: pygame.Vector2, direction: pygame.Vector2, target_group: pygame.sprite.Group, damage_multiplier: float,) -> None:
         """Crée un projectile et l'ajoute aux groupes nécessaires."""
+
         projectile = self.attack_type(
             area=self.play_area,
             pos=position,
@@ -497,6 +503,18 @@ class Player(pygame.sprite.Sprite):
             target_group.add(shard)
             self.player_projectiles.add(shard)
 
+
+    def apply_saussage_effect(self, duration=3.0):
+        if self.projectile_override is None:
+            self.attack_backup = self.attack_type
+            self.damage_backup = self.damage
+
+        self.projectile_override = "Saussage"
+        self.projectile_override_timer = duration
+
+        self.attack_type = ATTACK_TYPE_CLASS["Saussage"]
+        self.damage = 0
+
     def update(self, dt: float, obstacles: pygame.sprite.Group):
         """Mise à jour principale du joueur."""
         for spell in (self.spell_1, self.spell_2):
@@ -514,6 +532,15 @@ class Player(pygame.sprite.Sprite):
 
         if self.cast_timer > 0:
             self.cast_timer -= dt
+
+        if self.projectile_override is not None:
+            self.projectile_override_timer -=dt
+
+            if self.projectile_override_timer <=0:
+                self.projectile_override = None
+                self.projectile_override_timer = 0
+                self.attack_type = self.attack_backup
+                self.damage = self.damage_backup
 
         if not self.dead:
             self.handle_inputs(dt, obstacles, self.global_projectiles)
