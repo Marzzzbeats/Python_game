@@ -201,4 +201,10 @@ De nouveaux ennemis, boss, sorts, améliorations et fonctionnalités viendront e
 
 ---
 
+## 📖 Codex
+
+Retrouvez toutes les améliorations, leurs effets et leurs caractéristiques dans le [Codex de Hex & Hell](./CODEX.md).
+
+---
+
 **Good luck, Mage. Welcome to Hell.**
