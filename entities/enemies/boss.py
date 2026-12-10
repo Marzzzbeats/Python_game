@@ -29,7 +29,6 @@ class FinalBoss(Enemy):
 
         #habilities
         self.moove_habilities = ["normal", "focus", "ciM"]
-        self.teleportations = ["teleportNear", "teleportRandom"]
         self.attacks = ["Null", "ball", "spikesRandom", "spikesAround", "xRay", "speedBall", "saussageBall", "waves", "speedWaves"]
 
         self.mooves = {"normal" : self.normalMoove, 
@@ -38,7 +37,7 @@ class FinalBoss(Enemy):
 
 
 
-        self.speeds = {"basic": ENEMY_BASE_SPEED, "medium": ENEMY_BASE_SPEED*1.5, "fast": ENEMY_BASE_SPEED*2}
+        self.speeds = {"basic": ENEMY_BASE_SPEED, "medium": ENEMY_BASE_SPEED*1.25, "fast": ENEMY_BASE_SPEED*1.5}
 
         self.change_moove_time = BOSS_BASE_CANGE_MOOVES_TIME
         self.change_attack_time = BOSS_BASE_CANGE_ATTACK_TIME
@@ -46,7 +45,7 @@ class FinalBoss(Enemy):
 
         #spikes random
         self.nb_spikes = 6
-        self.nb_spikes_random = 25
+        self.nb_spikes_random = 15
         self.spikes_coordinates = []
         self.radius = 100
         self.warning_cooldown = 2
@@ -70,7 +69,7 @@ class FinalBoss(Enemy):
 
         self.state = "WAITING"
 
-        self.preferred_distance = 320.00
+        self.preferred_distance = 500.00
 
         self.locked_target = None
 
