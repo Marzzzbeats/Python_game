@@ -48,13 +48,20 @@ class FinalBoss(Enemy):
         self.nb_spikes = 6
         self.nb_spikes_random = 25
         self.spikes_coordinates = []
-        self.radius = 35
+        self.radius = 100
+        self.warning_cooldown = 2
+        self.warning_timer = 0
+    
 
-        self.salvo_count = 0
+        self.salvo_count = -1
 
         self.shooting_rate = 0.5 #tirs par seconde
         self.shoot_cooldown = 1.0 / self.shooting_rate
         self.shoot_timer = self.shoot_cooldown * 0.5 
+
+        self.aim_duration = 1.2      # duree laser de visée
+        self.lock_threshold = 0.25   # figee du rayon
+        self.aim_timer = 0.0
 
         self.owner = "Boss"
 
@@ -66,6 +73,14 @@ class FinalBoss(Enemy):
         self.preferred_distance = 320.00
 
         self.locked_target = None
+
+        self.speed_used = False
+
+        self.speed_set = False
+
+        self.spike_attacking = False
+
+        self.changeAttacks()
         
 
     def nullAttack(self):
@@ -83,14 +98,12 @@ class FinalBoss(Enemy):
 
     def focusMoove(self, dt, surface=None, obstacles : pygame.sprite.Group =None, player=None, play_area: pygame.Rect | None = None):
         """Se déplace vers le joueur de manière rapide, voire très rapide"""
-        alvailable_speeds = ("medium", "fast")
-        choice = random.choice(alvailable_speeds)
-        self.speed = self.speeds[choice]
         self.baseMoove(dt, surface, obstacles, player, play_area)
 
     def CIMoove(self, dt, surface=None, obstacles : pygame.sprite.Group =None, player=None, play_area: pygame.Rect | None = None):
         dist = self.distance_to(player.rect.center)
         direction = self.get_direction_to(player.rect.center)
+        self.speed = self.speeds["basic"]
         
         move_speed = self.speed * self.slow_multiplier
         if dist < self.preferred_distance - 60:
@@ -109,10 +122,13 @@ class FinalBoss(Enemy):
             owner="Boss"
             )
         projectile_group.add(projectile)
+        self.shoot_timer = self.shoot_cooldown * 0.5 
+        if self.salvo_count > 0:
+            self.salvo_count-=1
 
     def spikesGetRandomWarningPositions(self, surface : pygame.surface.Surface, play_area : pygame.rect) -> list[pygame.rect.Rect]:
         """ Récupère les positions du warning et des attaques qui arriveront"""
-        image = AssetManager.get_image("assets/enemy_projectile/placeholder_spikeborn.png")
+        image = AssetManager.get_image("assets/enemy_projectile/placeholder_spikeborn.png", scale_by=2.0)
         height = image.get_height()
         coordinates :list[pygame.rect.Rect] = []
         for i in range(self.nb_spikes_random):
@@ -124,13 +140,13 @@ class FinalBoss(Enemy):
 
     def spikesGetAroundWarningPositions(self, surface : pygame.Surface, player, play_area : pygame.rect):
         """Récupère les positions du warning et des attaques qui arriveront autour du joueur dans un rayon  plus ou moins grand"""
-        image = AssetManager.get_image("assets/enemy_projectile/placeholder_spikeborn.png")
+        image = AssetManager.get_image("assets/enemy_projectile/placeholder_spikeborn.png", scale_by=2.0)
         height = image.get_height()
         coordinates :list[pygame.rect.Rect] = []
-        for i in range(self.nb_spikes_random):
+        for i in range(self.nb_spikes):
             x = random.randint(player.rect.centerx - self.radius, player.rect.centerx + self.radius)
             y = random.randint(player.rect.centery - self.radius, player.rect.centery + self.radius)
-            if x <= surface.get_width() and x > 0 and y > 0 and y<surface.get_height() : #évite que l'ennemi attaque en dehors de la salle
+            if x <= play_area.right and x > 0 and y > 0 and y<play_area.bottom : #évite que l'ennemi attaque en dehors de la salle
                 rect = image.get_rect(center = (x,y))
                 coordinates.append(rect)
         return coordinates
@@ -146,16 +162,22 @@ class FinalBoss(Enemy):
         """Fais apparaitre des spikes à des endroits aléatoires"""
         for co in self.spikes_coordinates :
             proj = Spike(play_area,
-                         co,
+                         pygame.Vector2(co.centerx, co.centery),
                          self.owner,
-                         self.damage,
                          self.damage)
             projectile_group.add(proj)
+            self.shoot_timer = self.shoot_cooldown * 0.5 
+        self.spikes_coordinates.clear()
 
     def speedAttack(self):
         """Auguemente la shooting rate pour une durée de 5 tirs"""
         self.shooting_rate = self.shooting_rate * 2
+        self.shoot_cooldown = 1.0 / self.shooting_rate
         self.salvo_count = 5
+
+    def resetSpeed(self):
+        self.shooting_rate = self.shooting_rate / 2
+        self.shoot_cooldown = 1.0 / self.shooting_rate
 
     def createCircle(self, r:float, center:tuple)->list:
         """Renvoie des coordonnées de points compris dans le permietre d'un cercle, utilisé pour wave attack et speed waves"""
@@ -176,6 +198,8 @@ class FinalBoss(Enemy):
         """Wave attack classique (comme les bloodwing)"""
         coordinates = self.createCircle(self.radius, self.pos)
         Circle(play_area, self.pos, pygame.Vector2(0,1), coordinates, projectile_group)
+        if self.salvo_count >0:
+            self.salvo_count-=1
 
 
 
@@ -183,7 +207,7 @@ class FinalBoss(Enemy):
         """Attaque qui quand le player est touché, annule l'effet de ses projectiles, et les transforme en suacisse pendant 2 secondes"""
         direction = self.get_direction_to(target_pos)
         projectile =  CursedSaussage(
-            area=play_area,
+            play_area=play_area,
             pos=self.rect.center,
             direction=direction
             )
@@ -193,17 +217,19 @@ class FinalBoss(Enemy):
     def xrayAim(self, start:pygame.Vector2, target: pygame.Vector2, obstacles=None, play_area : pygame.Rect=None):
         """créee le rayon, le prolonge et le coupe à la fin de la salle"""
         direction = target - start
-        direction.normalize()
+        direction = direction.normalize()
+        if play_area is not None :
+            max_dist = math.sqrt(play_area.height**2 + play_area.width**2) #Diagonale de la salle
+            end = start + direction*max_dist
 
-        max_dist = math.sqrt(play_area.height**2 + play_area.width**2) #Diagonale de la salle
-        end = start + direction*max_dist
-
-        if play_area is not None:
+            
             clipped = play_area.clipline(start.x, start.y, end.x, end.y) #crop dans le rect play_area (pour pas que le laser sorte)
             if clipped :
                 end = pygame.Vector2(clipped[1]) #ici, le deuxième mebre du tuple, soit la fin du rayon
 
-        return end 
+            return end 
+        else:
+            return None
 
     def xRayAttack(self, play_area: pygame.Rect, projectile_group: pygame.sprite.Group):
         if self.locked_target is None or projectile_group is None :
@@ -211,17 +237,36 @@ class FinalBoss(Enemy):
 
         start = pygame.Vector2(self.rect.center)
         direction = self.locked_target - start
+        angle = math.degrees(math.atan2(-direction.y, direction.x))
 
         img = AssetManager.get_image("assets/enemy_projectile/laser_attack.png")
+        img = pygame.transform.rotate(img, angle)
         proj = Projectile(
             play_area=play_area,
             pos=start,
             direction=direction.normalize(),
-            speed = 1400.0,
+            speed = 2000.0,
             damage = self.damage,
             image=img,
             owner=self.owner)
         projectile_group.add(proj)
+
+    def displayLaser(self, surface):
+        if self.state == "AIMING" and self.locked_target is not None:
+            start = self.rect.center
+            end = (round(self.locked_target[0]), round(self.locked_target[1]))
+
+            is_locked = self.aim_timer <= self.lock_threshold
+            if is_locked:
+                pygame.draw.line(surface, (255, 255, 200), start, end, 4)
+                pygame.draw.circle(surface, (255, 80, 80), end, 6)
+            else:
+                if int(self.aim_timer * 15) % 2 == 0: #fait varier la largeur du rayon
+                    width = 2
+                else :
+                    width = 1
+                pygame.draw.line(surface, (255, 40, 40), start, end, width)
+
     
 
     def changeAttacks(self):
@@ -238,15 +283,32 @@ class FinalBoss(Enemy):
         alvaliable = deepcopy(self.moove_habilities)
         self.current_moove = random.choice(alvaliable)
         self.change_moove_time = random.randint(BOSS_BASE_CANGE_MOOVES_TIME-1, BOSS_BASE_CANGE_MOOVES_TIME+2)
+        self.speed_set = False
 
 
     def update(self, dt: float, surface=None, obstacles=None, player=None, play_area: pygame.Rect | None = None, projectile_group: pygame.sprite.Group | None = None):
-        super().update(dt, surface, player, play_area, projectile_group)
+        super().update(dt, surface, player, obstacles, play_area, projectile_group)
+
+        if player is None or player.dead or self.is_dead:
+            return
+
+        print(
+            "Attacks:", self.current_attacks,
+            "Shoot:", round(self.shoot_timer, 2),
+            "Warning:", round(self.warning_timer, 2),
+            "Spike attacking:", self.spike_attacking
+        )
+
 
         #gestion des mouvements
         if self.current_moove == "normal" :
             self.normalMoove(dt, surface, obstacles, player, play_area)
         elif self.current_moove == "focus":
+            if not self.speed_set :
+                alvailable_speeds = ("medium", "fast")
+                choice = random.choice(alvailable_speeds)
+                self.speed = self.speeds[choice]
+                self.speed_set = True
             self.focusMoove(dt, surface, obstacles, player, play_area)
         elif self.current_moove == "ciM":
             self.CIMoove(dt, surface, obstacles, player, play_area)
@@ -255,13 +317,82 @@ class FinalBoss(Enemy):
         if self.change_moove_time <= 0:
             self.changeMooves()
 
+        self.change_attack_time -=dt
+        if self.change_attack_time <=0:
+            self.changeAttacks()
 
-    
+        #gestion des attaques
+        at1 = self.current_attacks[0]
+        at2 = self.current_attacks[1]
 
-    
-    
-    
+        self.shoot_timer-=dt
 
-    
+        if (at1 == "speedBall" or at1 == "speedWaves" or at2 == "speedBall" or at2 == "speedWaves") and not self.speed_used:
+            self.speedAttack()
+            self.speed_used = True
+
+        if self.salvo_count == 0:
+            self.resetSpeed()
+            self.salvo_count = -1
+            self.speed_used = False
+
+        if self.warning_timer >0:
+            self.warning_timer-=dt
+        else:
+            if self.spike_attacking:
+                self.spikesAttacks(dt, surface, obstacles, player, play_area, projectile_group)
+                self.spike_attacking = False
+
+        if self.state == "AIMING":
+            self.aim_timer-=dt 
+            if self.aim_timer > self.lock_threshold:
+                start = pygame.Vector2(self.rect.center)
+                target = pygame.Vector2(player.get_target_position())
+                self.locked_target = self.xrayAim(start, target, obstacles, play_area)
+
+            if self.aim_timer <= 0 :
+                self.xRayAttack(play_area, projectile_group)
+                self.state = "WAITING"
+                self.locked_target = None
+
+        if self.shoot_timer <=0:
+            if at1 == "Null" or at2 == "Null":
+                self.nullAttack()
+            if at1 == "ball" or at2 == "ball" or at1 == "speedBall" or at2 =="speedBall":
+                target_pos = player.get_target_position()
+                self.ballAttack(target_pos, play_area, projectile_group)
+                self.shoot_timer = self.shoot_cooldown
+            if (at1 == "spikesRandom" or at2 == "spikesRandom") and not self.spike_attacking:
+                self.spikes_coordinates = self.spikesGetRandomWarningPositions(surface, play_area)
+                self.warning_timer = self.warning_cooldown
+                self.shoot_timer = self.shoot_cooldown
+                self.spike_attacking = True
+                print("SPIKES RANDOM TRIGGERED")
+            if (at1 =="spikesAround" or at2 == "spikesAround") and not self.spike_attacking:
+                self.spikes_coordinates = self.spikesGetAroundWarningPositions(surface, player, play_area)
+                self.warning_timer = self.warning_cooldown
+                self.shoot_timer = self.shoot_cooldown
+                self.spike_attacking = True
+            if at1 == "xRay" or at2 == "xRay":
+                self.locked_target = player.get_target_position()
+                self.state = "AIMING"
+                self.aim_timer = self.aim_duration
+                self.shoot_timer = self.shoot_cooldown
+            if at1 == "waves" or at2 == "waves" or at1 == "speedWaves" or at2 == "speedWaves":
+                self.waveAttack(dt, surface, obstacles, player, play_area, projectile_group)
+                self.shoot_timer = self.shoot_cooldown
+            if at1 == "saussageBall" or at2 == "saussageBall":
+                target_pos = player.get_target_position()
+                self.saussageAttack(target_pos, play_area, projectile_group)
+                self.shoot_timer = self.shoot_cooldown
 
 
+
+
+    def draw(self, surface):
+        super().draw(surface)
+
+        if self.warning_timer > 0:
+            self.displayWarnings(surface, self.spikes_coordinates)
+
+        self.displayLaser(surface)
