@@ -220,6 +220,8 @@ class FinalBoss(Enemy):
     def xrayAim(self, start:pygame.Vector2, target: pygame.Vector2, obstacles=None, play_area : pygame.Rect=None):
         """créee le rayon, le prolonge et le coupe à la fin de la salle"""
         direction = target - start
+        if direction.length() == 0:
+            return
         direction = direction.normalize()
         if play_area is not None :
             max_dist = math.sqrt(play_area.height**2 + play_area.width**2) #Diagonale de la salle
@@ -240,6 +242,8 @@ class FinalBoss(Enemy):
 
         start = pygame.Vector2(self.rect.center)
         direction = self.locked_target - start
+        if direction.length() == 0:
+            return
         angle = math.degrees(math.atan2(-direction.y, direction.x))
 
         img = AssetManager.get_image("assets/enemy_projectile/laser_attack.png")
