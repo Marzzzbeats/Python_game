@@ -5,6 +5,8 @@ from entities.projectiles.enemy_projectile.ball import BallProjectile
 from entities.projectiles.enemy_projectile.circle import Circle
 from entities.projectiles.enemy_projectile.flask import Flask
 from entities.projectiles.enemy_projectile.spike import Spike
+from entities.projectiles.enemy_projectile.cursed_saussage import CursedSaussage
+from entities.projectiles.projectile import Projectile
 from core.asset_manager import AssetManager
 from core.constants import *
 from entities.enemies.enemy import Enemy
@@ -26,9 +28,14 @@ class FinalBoss(Enemy):
         super().__init__(pos, image, speed, damage, max_hp, self.contact_damage, hitbox_scale)
 
         #habilities
-        self.moove_habilities = ["normal", "focus", "cinderImp"]
+        self.moove_habilities = ["normal", "focus", "ciM"]
         self.teleportations = ["teleportNear", "teleportRandom"]
         self.attacks = ["Null", "ball", "spikesRandom", "spikesAround", "xRay", "speedBall", "saussageBall", "waves", "speedWaves"]
+
+        self.mooves = {"normal" : self.normalMoove, 
+                       "focus": self.focusMoove,
+                       "ciM": self.CIMoove}
+
 
 
         self.speeds = {"basic": ENEMY_BASE_SPEED, "medium": ENEMY_BASE_SPEED*1.5, "fast": ENEMY_BASE_SPEED*2}
@@ -53,9 +60,16 @@ class FinalBoss(Enemy):
 
         self.current_attacks = ["Null", "Null"]
         self.current_moove = "normal"
+
+        self.state = "WAITING"
+
+        self.preferred_distance = 320.00
+
+        self.locked_target = None
         
 
-
+    def nullAttack(self):
+        pass
 
     def baseMoove(self, dt, surface=None, obstacles : pygame.sprite.Group =None, player=None, play_area: pygame.Rect | None = None):
         """Déplacement habituel des ennemis (vers le joueur)"""
@@ -92,9 +106,7 @@ class FinalBoss(Enemy):
             area=area,
             pos=self.rect.center,
             direction=direction,
-            owner="enemy",
-            speed=ENEMY_BASE_PROJECTILE_SPEED,
-            damage=self.damage
+            owner="Boss"
             )
         projectile_group.add(projectile)
 
@@ -145,6 +157,73 @@ class FinalBoss(Enemy):
         self.shooting_rate = self.shooting_rate * 2
         self.salvo_count = 5
 
+    def createCircle(self, r:float, center:tuple)->list:
+        """Renvoie des coordonnées de points compris dans le permietre d'un cercle, utilisé pour wave attack et speed waves"""
+        coordinates = []
+        theta = 0
+        cx = center[0]
+        cy = center[1]
+        x = 0
+        y = 0
+        for i in range(16):
+            x = cx + r * math.cos(theta)
+            y = cy + r * math.sin(theta)
+            coordinates.append((x,y))
+            theta += (math.pi / 8)
+        return coordinates
+
+    def waveAttack(self, dt:float, surface, obstacles=None, player=None, play_area = None, projectile_group = None):
+        """Wave attack classique (comme les bloodwing)"""
+        coordinates = self.createCircle(self.radius, self.pos)
+        Circle(play_area, self.pos, pygame.Vector2(0,1), coordinates, projectile_group)
+
+
+
+    def saussageAttack(self, target_pos, play_area = None, projectile_group = None):
+        """Attaque qui quand le player est touché, annule l'effet de ses projectiles, et les transforme en suacisse pendant 2 secondes"""
+        direction = self.get_direction_to(target_pos)
+        projectile =  CursedSaussage(
+            area=play_area,
+            pos=self.rect.center,
+            direction=direction
+            )
+        projectile_group.add(projectile)
+
+
+    def xrayAim(self, start:pygame.Vector2, target: pygame.Vector2, obstacles=None, play_area : pygame.Rect=None):
+        """créee le rayon, le prolonge et le coupe à la fin de la salle"""
+        direction = target - start
+        direction.normalize()
+
+        max_dist = math.sqrt(play_area.height**2 + play_area.width**2) #Diagonale de la salle
+        end = start + direction*max_dist
+
+        if play_area is not None:
+            clipped = play_area.clipline(start.x, start.y, end.x, end.y) #crop dans le rect play_area (pour pas que le laser sorte)
+            if clipped :
+                end = pygame.Vector2(clipped[1]) #ici, le deuxième mebre du tuple, soit la fin du rayon
+
+        return end 
+
+    def xRayAttack(self, play_area: pygame.Rect, projectile_group: pygame.sprite.Group):
+        if self.locked_target is None or projectile_group is None :
+            return
+
+        start = pygame.Vector2(self.rect.center)
+        direction = self.locked_target - start
+
+        img = AssetManager.get_image("assets/enemy_projectile/laser_attack.png")
+        proj = Projectile(
+            play_area=play_area,
+            pos=start,
+            direction=direction.normalize(),
+            speed = 1400.0,
+            damage = self.damage,
+            image=img,
+            owner=self.owner)
+        projectile_group.add(proj)
+    
+
     def changeAttacks(self):
         """Change les attaques courantes, et reset le temps de changement d'attaques"""
         attacks = []
@@ -158,6 +237,23 @@ class FinalBoss(Enemy):
         """Change la méthode de déplacement du boss"""
         alvaliable = deepcopy(self.moove_habilities)
         self.current_moove = random.choice(alvaliable)
+        self.change_moove_time = random.randint(BOSS_BASE_CANGE_MOOVES_TIME-1, BOSS_BASE_CANGE_MOOVES_TIME+2)
+
+
+    def update(self, dt: float, surface=None, obstacles=None, player=None, play_area: pygame.Rect | None = None, projectile_group: pygame.sprite.Group | None = None):
+        super().update(dt, surface, player, play_area, projectile_group)
+
+        #gestion des mouvements
+        if self.current_moove == "normal" :
+            self.normalMoove(dt, surface, obstacles, player, play_area)
+        elif self.current_moove == "focus":
+            self.focusMoove(dt, surface, obstacles, player, play_area)
+        elif self.current_moove == "ciM":
+            self.CIMoove(dt, surface, obstacles, player, play_area)
+        
+        self.change_moove_time -= dt
+        if self.change_moove_time <= 0:
+            self.changeMooves()
 
 
     

@@ -1,5 +1,6 @@
 import pygame
 from core.asset_manager import AssetManager
+from core.constants import *
 from entities.projectiles.projectile import Projectile
 
 
@@ -12,8 +13,8 @@ class BallProjectile(Projectile):
         pos: tuple[float, float] | pygame.Vector2,
         direction: tuple[float, float] | pygame.Vector2,
         owner: str,
-        speed: float = 450,
-        damage: int = 1
+        speed: float = ENEMY_BASE_PROJECTILE_SPEED,
+        damage: int = ENEMY_BASE_PROJECTILE_DAMAGE
     ):
         image = AssetManager.get_image("assets/enemy_projectile/cinder_imp.png", scale_by=2.0)
 
