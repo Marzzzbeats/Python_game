@@ -45,7 +45,7 @@ class RoomManager:
         # Index sécurisé avec modulo
         safe_index = room_index % len(rooms)
         room_data = rooms[safe_index]
-        return Room(room_data, play_surface, play_area, reward_manager, player_upgrades, attack_element)
+        return Room(room_data, play_surface, play_area, reward_manager, player_upgrades, attack_element, tier)
 
     def next_room(self, play_surface: pygame.Surface, play_area: pygame.Rect, reward_manager, player_upgrades: dict, attack_element: str | None) -> Room | None:
         """Passe à la salle suivante."""
