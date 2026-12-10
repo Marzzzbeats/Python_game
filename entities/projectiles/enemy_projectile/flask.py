@@ -12,7 +12,7 @@ class Flask(Projectile):
                 target_pos : pygame.Vector2,
                 damage : int, 
                 owner : str, 
-                flight_duration = 0.8,
+                flight_duration,
                 puddle_lifetime = 3.0,
                 arc_height = 80,
                 remaining_pierces : int = 0, 
@@ -20,7 +20,7 @@ class Flask(Projectile):
                 source_player= None):
         
         self.flask_image = AssetManager.get_image('assets/enemy_projectile/flask.png', scale_by=0.7)
-        self.puddle_image = AssetManager.get_image('assets/enemy_projectile/puddle.png', scale_by=3)
+        self.puddle_image = AssetManager.get_image('assets/enemy_projectile/puddle.png', scale_by=2.5)
         
         super().__init__(play_area=play_area, pos=start_pos, direction=(1,0), speed=0, damage=damage, image=self.flask_image, owner=owner, lifetime=puddle_lifetime, remaining_pierces=remaining_pierces, hitbox_scale=hitbox_scale, source_player=source_player)
         self.start_pos = start_pos

@@ -45,7 +45,7 @@ class FinalBoss(Enemy):
 
         self.change_moove_time = BOSS_BASE_CANGE_MOOVES_TIME
         self.change_attack_time = BOSS_BASE_CANGE_ATTACK_TIME
-
+        self.proj_speed = proj_speed
 
         #spikes random
         self.nb_spikes = 6
@@ -200,7 +200,7 @@ class FinalBoss(Enemy):
     def waveAttack(self, dt:float, surface, obstacles=None, player=None, play_area = None, projectile_group = None):
         """Wave attack classique (comme les bloodwing)"""
         coordinates = self.createCircle(self.radius, self.pos)
-        Circle(play_area, self.pos, pygame.Vector2(0,1), coordinates, projectile_group)
+        Circle(play_area, self.pos, pygame.Vector2(0,1), coordinates, projectile_group, self.proj_speed, self.damage)
         if self.salvo_count >0:
             self.salvo_count-=1
 
@@ -294,13 +294,6 @@ class FinalBoss(Enemy):
 
         if player is None or player.dead or self.is_dead:
             return
-
-        print(
-            "Attacks:", self.current_attacks,
-            "Shoot:", round(self.shoot_timer, 2),
-            "Warning:", round(self.warning_timer, 2),
-            "Spike attacking:", self.spike_attacking
-        )
 
 
         #gestion des mouvements
