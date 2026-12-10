@@ -363,7 +363,6 @@ class FinalBoss(Enemy):
                 self.warning_timer = self.warning_cooldown
                 self.shoot_timer = self.shoot_cooldown
                 self.spike_attacking = True
-                print("SPIKES RANDOM TRIGGERED")
             if (at1 =="spikesAround" or at2 == "spikesAround") and not self.spike_attacking:
                 self.spikes_coordinates = self.spikesGetAroundWarningPositions(surface, player, play_area)
                 self.warning_timer = self.warning_cooldown
