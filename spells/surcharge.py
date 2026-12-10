@@ -11,7 +11,7 @@ class Surcharge(Spell):
     def apply_effect(self, player, room) -> None:
         self.player = player
         self.remaining_duration = self.duration
-        player.shoot_timer_multiplier = 2.0
+        player.shoot_timer_multiplier = 1.5
 
     def update(self, dt: float) -> None:
         if self.remaining_duration > 0:

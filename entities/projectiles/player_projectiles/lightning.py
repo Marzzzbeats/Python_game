@@ -37,8 +37,8 @@ class Lightning(Projectile):
             source_player=source_player
         )
 
-        self.chain_count = 3
-        self.chain_radius = 200
+        self.chain_count = 2
+        self.chain_radius = 300
         self.chain_damage = damage * 0.5
 
     def on_hit(self, enemy, enemies, effects) -> None:

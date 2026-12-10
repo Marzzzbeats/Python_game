@@ -9,4 +9,4 @@ class BloodContract(Spell):
     def apply_effect(self, player, room) -> None:
         if player.max_hp >= 20:
             player.sacrifice_max_hp(10)
-            player.hp = min(player.max_hp, player.hp + 50)
+            player.hp = min(player.max_hp, player.hp + 35)

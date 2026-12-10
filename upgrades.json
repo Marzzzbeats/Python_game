@@ -12,15 +12,15 @@
         "family": "basic",
         "name": "Agilité",
         "stat": "speed",
-        "bonus": 25,
-        "max_stacks": 3
+        "bonus": 40,
+        "max_stacks": 2
     },
     "damage": {
         "type": "stat",
         "family": "basic",
         "name": "Puissance",
         "stat": "damage",
-        "bonus": 10,
+        "bonus": 25,
         "max_stacks": 5
     },
     "fire_rate": {
@@ -37,15 +37,15 @@
         "name": "Gros projectiles",
         "stat": "proj_size",
         "bonus": 0.2,
-        "max_stacks": 3
+        "max_stacks": 2
     },
     "shield": {
         "type": "stat",
         "family": "basic",
         "name": "Résistance",
         "stat": "shield",
-        "bonus": 0.05,
-        "max_stacks": 4
+        "bonus": 0.10,
+        "max_stacks": 3
     },
     "arcanic_crystal": {
         "type": "stat",
@@ -60,7 +60,7 @@
         "family": "basic",
         "name": "Soin instantané",
         "stat": "hp",
-        "bonus": 0.2,
+        "bonus": 0.3,
         "max_stacks": -1
     },
     "second_life": {

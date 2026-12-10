@@ -31,7 +31,7 @@ class Spikeborn(Enemy):
         self.nb_spikes = 5
         self.attacking = False
 
-        self.fire_rate = 0.2  # tirs par seconde
+        self.fire_rate = fire_rate  # tirs par seconde
         self.shoot_cooldown = 1.0 / self.fire_rate
         self.shoot_timer = self.shoot_cooldown * 0.5  
 

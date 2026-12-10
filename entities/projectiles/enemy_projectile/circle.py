@@ -1,7 +1,7 @@
 import pygame
 import random
 from entities.projectiles.enemy_projectile import circle_projectile
-from core.constants import ENEMY_BASE_PROJECTILE_DAMAGE, ENEMY_BASE_PROJECTILE_SPEED, ENEMY_BASE_MAX_HP, ENEMY_BASE_SPEED, ENEMY_BASE_CONTACT_DAMAGE
+
 
 class Circle():
     """Crée le cercle de base d'attaque"""
@@ -11,7 +11,10 @@ class Circle():
                  center: tuple[float, float] | pygame.Vector2,
                  direction : pygame.Vector2,
                  circle_coordinates : list[tuple],
-                 projectile_group : pygame.sprite.Group):
+                 projectile_group : pygame.sprite.Group,
+                 proj_speed: int,
+                 damage: int,
+        ):
         
         self.area = area
         self.circle_center = center
@@ -31,7 +34,7 @@ class Circle():
             proj = pygame.Vector2(self.circle_coordinates[i])
             next = pygame.Vector2(self.circle_coordinates[(i+1)%len(self.circle_coordinates)]) #Le prochain dans la liste (le modulo permet que le dernier de la liste suive le premier)
             direction = (next - proj).normalize() 
-            projectile = circle_projectile.CircleProjectile(area, proj, direction, speed=ENEMY_BASE_PROJECTILE_SPEED//2, damage=ENEMY_BASE_PROJECTILE_DAMAGE)
+            projectile = circle_projectile.CircleProjectile(area, proj, direction, speed=proj_speed, damage=damage)
             self.all_proj.add(projectile) #pour la gestion de la logique du jeu
             self.inner_projectiles.add(projectile) #et celui la pour la gestion de l'update propre au cercle
 

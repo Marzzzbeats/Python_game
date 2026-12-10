@@ -32,7 +32,7 @@ class Air(Projectile):
             damage=damage,
             image=image,
             owner=owner,
-            remaining_pierces=2,
+            remaining_pierces=1,
             hitbox_scale=0.4,
             source_player=source_player
         )

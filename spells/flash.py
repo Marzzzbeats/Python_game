@@ -3,7 +3,7 @@ from .spell import Spell
 
 
 class Flash(Spell):
-    def __init__(self, cooldown: float = 10.0):
+    def __init__(self, cooldown: float = 8.0):
         super().__init__(cooldown)
         self.duration = 5.0
         self.remaining_duration = 0.0
@@ -12,7 +12,7 @@ class Flash(Spell):
     def apply_effect(self, player, room) -> None:
         self.player = player
         self.remaining_duration = self.duration
-        player.speed_multiplier = 2.0
+        player.speed_multiplier = 1.5
 
 
     def update(self, dt: float) -> None:

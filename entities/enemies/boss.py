@@ -49,7 +49,7 @@ class FinalBoss(Enemy):
 
         self.salvo_count = 0
 
-        self.shooting_rate = 0.5 #tirs par seconde
+        self.shooting_rate = fire_rate #tirs par seconde
         self.shoot_cooldown = 1.0 / self.shooting_rate
         self.shoot_timer = self.shoot_cooldown * 0.5 
 
@@ -82,7 +82,7 @@ class FinalBoss(Enemy):
         dist = self.distance_to(player.rect.center)
         direction = self.get_direction_to(player.rect.center)
         
-        move_speed = self.speed * self.slow_multiplier
+        move_speed = self.speed
         if dist < self.preferred_distance - 60:
             self.update_position(-direction * move_speed * dt, obstacles, play_area) #s'éloigne du player
         elif dist > self.preferred_distance + 60:

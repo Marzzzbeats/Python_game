@@ -25,7 +25,7 @@ class BlightBrewer(Enemy):
         self.radius = 30
         self.owner = "BlightBrewer"
 
-        self.fire_rate = 0.5  # tirs par seconde
+        self.fire_rate = fire_rate  # tirs par seconde
         self.shoot_cooldown = 1.0 / self.fire_rate
         self.shoot_timer = self.shoot_cooldown * 0.5  
 

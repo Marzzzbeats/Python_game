@@ -5,6 +5,7 @@ class Spell:
     def __init__(self, cooldown: float):
         self.cooldown = cooldown
         self.cooldown_remaining = 0.0
+        self.duration = 0.0
 
     def update(self, dt: float) -> None:
         self.cooldown_remaining = max(0.0, self.cooldown_remaining - dt)
@@ -14,7 +15,7 @@ class Spell:
             return False
 
         self.apply_effect(player, room)
-        self.cooldown_remaining = self.cooldown
+        self.cooldown_remaining = self.duration + self.cooldown
         return True
 
     def apply_effect(self, player, room) -> None:

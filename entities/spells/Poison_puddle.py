@@ -18,7 +18,7 @@ class PoisonPuddle(pygame.sprite.Sprite):
         self.owner = owner
         self.remaining_duration = duration
 
-        self.frames = AssetManager.get_images("assets/spell/poison_splash", scale_by=1)
+        self.frames = AssetManager.get_images("assets/spell/poison_splash", scale_by=0.8)
         self.frames_amount = len(self.frames)
 
         self.animation_time = 0.0

@@ -87,6 +87,7 @@ class Player(pygame.sprite.Sprite):
 
         # Invulnérabilité temporaire après dégâts
         self.invulnerable_timer = 0.0
+        self.life_steal_timer = 0.0
         self.invulnerable_duration = PLAYER_HIT_INVULNERABILITY
 
         # Sprites et Animation
@@ -125,21 +126,25 @@ class Player(pygame.sprite.Sprite):
         self.spawn_arcanic_crystal(self.global_projectiles)
 
 
-    def _get_shot_pattern(self) -> list[tuple[float, float]]:
-        """Renvoie les couples (angle en degrés, décalage latéral)."""
-        level = min(self.upgrades.get("multi_shot", 0), 4)
+    def _get_shot_pattern(self) -> list[tuple[float, float, float]]:
+        """Renvoie les couples (angle en degrés, décalage latéral, multiplicateur de degats)."""
+        level = self.upgrades.get("multi_shot", 0)
 
-        patterns = {
-            0: [(0, 0)],
-            1: [(0, -1), (0, 1)],
-            2: [(0, 0), (-45, 0), (45, 0)],
-            3: [(0, 0), (-45, 0), (45, 0), (180, 0)],
-            4: [(0, -1), (0, 1), (-45, 0), (45, 0), (180, 0)],
-        }
+        if level == 0:
+            return [(0, 0, 1.0)]
 
-        return patterns[level]
+        pattern = [(0, -1, 0.65), (0, 1, 0.65)]
 
-    def _spawn_projectile(self, position: pygame.Vector2, direction: pygame.Vector2, target_group: pygame.sprite.Group) -> None:
+        if level >= 2:
+            pattern.append((0, 0, 0.30))
+        if level >= 3:
+            pattern.append((-30, 0, 0.45))
+        if level >= 4:
+            pattern.append((30, 0, 0.45))
+
+        return pattern
+
+    def _spawn_projectile(self, position: pygame.Vector2, direction: pygame.Vector2, target_group: pygame.sprite.Group, damage_multiplier: float,) -> None:
         """Crée un projectile et l'ajoute aux groupes nécessaires."""
         projectile = self.attack_type(
             area=self.play_area,
@@ -147,7 +152,7 @@ class Player(pygame.sprite.Sprite):
             direction=direction,
             owner="player",
             speed=PLAYER_BASE_PROJECTILE_SPEED,
-            damage=100000000 if DEBUG_MODE else self.damage,
+            damage=100000000 if DEBUG_MODE else round(self.damage * damage_multiplier),
             img_scale=self.proj_size,
             source_player=self
         )
@@ -159,7 +164,7 @@ class Player(pygame.sprite.Sprite):
         """Calcule la position de départ et la direction d'un tir."""
         forward = self.look_direction.normalize()
         side = forward.rotate(90)
-        spacing = 12 * self.proj_size
+        spacing = 12
         position = (pygame.Vector2(self.rect.center) + side * lateral_offset * spacing)
         direction = forward.rotate(angle)
 
@@ -264,9 +269,11 @@ class Player(pygame.sprite.Sprite):
 
     def life_steal(self, amount: float) -> None:
         """Restaure une proportion des PV maximum."""
-        if self.dead:
+        if self.dead or self.hp >= self.max_hp or self.life_steal_timer > 0:
             return
-        self.hp = round(min(self.max_hp, self.hp + self.hp * amount))
+
+        self.hp = min(self.max_hp, self.hp + 1)
+        self.life_steal_timer = 0.5
 
     def sacrifice_max_hp(self, amount: int) -> None:
         self.max_hp_sacrificed += amount
@@ -280,9 +287,9 @@ class Player(pygame.sprite.Sprite):
         self.state = "cast"
         self.cast_timer = self.cast_duration
 
-        for angle, lateral_offset in self.shot_pattern:
+        for angle, lateral_offset, damage_multiplier in self.shot_pattern:
             position, direction = self._get_shot_trajectory(angle, lateral_offset)
-            self._spawn_projectile(position, direction, target_group)
+            self._spawn_projectile(position, direction, target_group, damage_multiplier)
             SoundManager.play("shoot")
 
 
@@ -417,6 +424,8 @@ class Player(pygame.sprite.Sprite):
         match upgrade_type:
             case "stat":
                 self._recalculate_stats()
+                if upgrade_data["stat"] == "max_hp":
+                    self.hp = min(self.max_hp, self.hp + upgrade_data["bonus"])
             case "consumable":
                 self._handle_consumable(upgrade_id)
             case "attack":
@@ -499,6 +508,9 @@ class Player(pygame.sprite.Sprite):
 
         if self.invulnerable_timer > 0:
             self.invulnerable_timer -= dt
+
+        if self.life_steal_timer > 0.0:
+            self.life_steal_timer -= dt
 
         if self.cast_timer > 0:
             self.cast_timer -= dt

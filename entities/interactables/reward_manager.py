@@ -57,14 +57,17 @@ class RewardManager:
         data = self.data[upgrade_id]
         if data["type"] in ["stat", "pattern"] and data["family"] in ["basic","passive"]:
             stacks = player_upgrades.get(upgrade_id, 0)
-            return 1 - stacks / data["max_stacks"]
+            return 1 + stacks / data["max_stacks"]
         return 1.0
 
 
     def get_random_rewards(self, player_upgrades: dict[str, int], attack_element: str | None, count: int = 3) -> list[str]:
         by_family = self._get_available_by_family(player_upgrades)
 
+
         rewards = []
+        if count > 0 and random.random() < 0.40:
+            rewards.append("heal")
         chosen_families = []
 
         has_base_attack = attack_element is None

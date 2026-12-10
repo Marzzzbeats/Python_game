@@ -1,19 +1,18 @@
 from .spell import Spell
 from entities.spells.Poison_puddle import PoisonPuddle
-from core.constants import PLAYER_BASE_DOT
 
 
 class PoisonSplash(Spell):
-    def __init__(self, cooldown: float = 10.0):
+    def __init__(self, cooldown: float = 8.0):
         super().__init__(cooldown=cooldown)
-        self.duration = 15.0
+        self.duration = 6.0
         self.remaining_duration = 0.0
         self.player = None
 
     def apply_effect(self, player, room) -> None:
         puddle = PoisonPuddle(
             owner="player",
-            dot=PLAYER_BASE_DOT,
+            dot=30,
             source_player=player,
             duration=self.duration
         )

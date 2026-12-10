@@ -40,7 +40,7 @@ class Enemy(pygame.sprite.Sprite):
         self.burn_timer = 0.0
         self.burn_tick_timer = 0.0
         self.burn_tick_interval = 0.5
-        self.burn_damage = 10
+        self.burn_damage = 15
 
         self.is_dead = False
 
@@ -85,7 +85,7 @@ class Enemy(pygame.sprite.Sprite):
 
     def update_position(self, delta: pygame.Vector2, obstacles:pygame.sprite.Group, play_area: pygame.Rect | None = None):
         """Déplace l'ennemi en restant dans l'aire de jeu."""
-        new_pos = self.pos + delta
+        new_pos = self.pos + delta * self.slow_multiplier
         new_rect = self.rect.copy()
         new_rect.center = (round(new_pos.x), round(new_pos.y))
         if self.can_move_to(new_rect, obstacles):

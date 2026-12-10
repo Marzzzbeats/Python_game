@@ -35,7 +35,8 @@ class Bloodwing(Enemy):
 
         self.name = "bloodwing"
 
-        self.fire_rate = 0.5  # tirs par seconde
+        self.proj_speed = proj_speed
+        self.fire_rate = fire_rate  # tirs par seconde
         self.shoot_cooldown = 1.0 / self.fire_rate
         self.shoot_timer = 0
 
@@ -84,7 +85,7 @@ class Bloodwing(Enemy):
     def shoot(self, area, projectile_group):
         """Tire l'attaque de l'nnemi"""
         coordinates = self.createCircle(self.radius, self.pos)
-        circle.Circle(area, self.pos, pygame.Vector2(0,1), coordinates, projectile_group)
+        circle.Circle(area, self.pos, pygame.Vector2(0,1), coordinates, projectile_group, self.proj_speed, self.damage)
         
 
         

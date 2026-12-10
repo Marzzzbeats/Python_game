@@ -3,7 +3,7 @@ from effects.explosion import ExplosionEffect
 
 
 class Desintegration(Spell):
-    def __init__(self, cooldown: float = 10.0, radius: float = 500):
+    def __init__(self, cooldown: float = 10.0, radius: float = 400):
         super().__init__(cooldown)
         self.radius = radius
 

@@ -30,7 +30,7 @@ class ArcanicCrystal(Projectile):
             play_area=area,
             pos=pos,
             direction=dir_vec,
-            speed=speed*1.2,
+            speed=speed,
             damage=damage,
             image=image,
             owner=owner,
@@ -44,6 +44,7 @@ class ArcanicCrystal(Projectile):
         self.hit_timers = {}
         self.angle = angle
         self.rayon = 150
+        self.rotation_speed = 120.0
 
     
     def on_hit(self, enemy, enemies: pygame.sprite.Group, effects: pygame.sprite.Group) -> None:
@@ -54,7 +55,7 @@ class ArcanicCrystal(Projectile):
     def move(self, dt: float):
         """Fait tourner l'objet autour du joueur."""
 
-        self.angle += self.speed * dt * 0.1
+        self.angle += self.rotation_speed * dt
         angle_rad = math.radians(self.angle)
 
         self.pos.x = self.source_player.rect.centerx + self.rayon * math.cos(angle_rad)

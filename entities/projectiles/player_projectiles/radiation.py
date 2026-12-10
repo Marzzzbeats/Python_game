@@ -59,7 +59,7 @@ class Radiation(Projectile):
         )
 
         for target in list(enemies):
-            if target.is_dead:
+            if target is enemy or target.is_dead:
                 continue
 
             distance = impact_pos.distance_to(target.rect.center)

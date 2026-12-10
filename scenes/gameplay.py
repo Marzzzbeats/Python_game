@@ -88,6 +88,8 @@ class Gameplay(Scene):
         )
 
         self.tab_open = False
+        self.combat_start_time = pygame.time.get_ticks() + 3000
+        self.countdown_font = pygame.font.Font(None, 96)
 
 
     def restart_game(self):
@@ -253,6 +255,9 @@ class Gameplay(Scene):
         self._handle_spells(event)
 
     def update(self, dt: float):
+        if pygame.time.get_ticks() < self.combat_start_time:
+            return
+        
         if self.debug_upgrade_menu_open or self.tab_open:
             return
 
@@ -315,6 +320,14 @@ class Gameplay(Scene):
             pygame.draw.rect(self.play_surface, COLOR_PLAY_AREA_BORDER, self.play_area, 2)
             for proj in self.all_projectiles:
                 pygame.draw.rect(self.play_surface, COLOR_HITBOX_DEBUG, proj.hitbox, 1)
+
+        # 4.5. Decompte
+        remaining_ms = self.combat_start_time - pygame.time.get_ticks()
+        if remaining_ms > 0:
+            seconds = (remaining_ms + 999) // 1000
+            text = self.countdown_font.render(str(seconds), True, "white")
+            rect = text.get_rect(center=self.play_surface.get_rect().center)
+            self.play_surface.blit(text, rect)
 
 
         # 5. Affichage de la surface de jeu sur l'écran principal

@@ -62,7 +62,7 @@ class CinderImp(Enemy):
         dist = self.distance_to(player_pos)
         direction = self.get_direction_to(player_pos)
 
-        move_speed = self.speed * self.slow_multiplier
+        move_speed = self.speed
         if dist < self.preferred_distance - 60:
             # S'éloigne du joueur
             self.update_position(-direction * move_speed * dt, obstacles, play_area)
