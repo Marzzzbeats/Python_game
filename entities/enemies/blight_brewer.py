@@ -53,11 +53,11 @@ class BlightBrewer(Enemy):
         x, y = player.get_target_position()
         target_pos = pygame.Vector2(x + random.randint(-self.radius, self.radius), y + random.randint(-self.radius, self.radius))
 
+        dist = self.distance_to(target_pos) 
+
         if play_area is not None:
             target_pos.x = max(play_area.left +16, min(play_area.right-16, target_pos.x))   
             target_pos.y = max(play_area.top + 16, min(play_area.bottom -16, target_pos.y))
 
-        distance = start_pos.distance_to(target_pos)
-        flight_duration = max(0.35, distance / self.proj_speed)
-        proj = Flask(play_area=play_area, start_pos=start_pos, target_pos=target_pos, damage=self.damage, owner=self.owner, flight_duration=flight_duration, puddle_lifetime=3.0, arc_height=90.0)
+        proj = Flask(play_area=play_area, start_pos=start_pos, target_pos=target_pos, damage=self.damage, owner=self.owner, flight_duration=0.7+(dist*0.02), puddle_lifetime=3.0, arc_height=90.0)
         projectile_group.add(proj) 
