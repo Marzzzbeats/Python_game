@@ -25,6 +25,7 @@ class BlightBrewer(Enemy):
         self.radius = 30
         self.owner = "BlightBrewer"
 
+        self.proj_speed = proj_speed
         self.fire_rate = fire_rate  # tirs par seconde
         self.shoot_cooldown = 1.0 / self.fire_rate
         self.shoot_timer = self.shoot_cooldown * 0.5  
@@ -56,5 +57,7 @@ class BlightBrewer(Enemy):
             target_pos.x = max(play_area.left +16, min(play_area.right-16, target_pos.x))   
             target_pos.y = max(play_area.top + 16, min(play_area.bottom -16, target_pos.y))
 
-        proj = Flask(play_area=play_area, start_pos=start_pos, target_pos=target_pos, damage=self.damage, owner=self.owner, flight_duration=0.7, puddle_lifetime=3.0, arc_height=90.0)
+        distance = start_pos.distance_to(target_pos)
+        flight_duration = max(0.35, distance / self.proj_speed)
+        proj = Flask(play_area=play_area, start_pos=start_pos, target_pos=target_pos, damage=self.damage, owner=self.owner, flight_duration=flight_duration, puddle_lifetime=3.0, arc_height=90.0)
         projectile_group.add(proj) 

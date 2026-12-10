@@ -95,6 +95,7 @@ class Gameplay(Scene):
     def restart_game(self):
         """Réinitialise la partie après un Game Over."""
         self.victory = False
+        self.transitioning = False
         self.all_projectiles.empty()
         self.player = Player(self.play_surface, self.play_area, self.all_projectiles)
         self.current_room = self.room_manager.reset(self.play_surface, self.play_area, self.reward_manager, self.player.upgrades, self.player.attack_element)
@@ -273,6 +274,11 @@ class Gameplay(Scene):
         self.current_room.update(dt, self.player, self.all_projectiles, DEBUG_MODE)
 
         # Vérifie le choix de l'amélioration et du passage a la room suivante
+        manager = self.room_manager
+        is_last_tier = manager.current_tier + 1 >= manager.get_tier_count()
+        if is_last_tier and self.current_room.is_cleared():
+            self.victory = True
+            return
         self.check_transition()
 
         # Mise à jour des projectiles

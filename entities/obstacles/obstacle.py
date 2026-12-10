@@ -20,9 +20,9 @@ class Obstacle(pygame.sprite.Sprite):
         self.rect = self.image.get_rect()
         
         if tile_size is None:
-            self.hitbox = self.image.get_bounding_rect().scale_by(0.5)
+            self.hitbox = self.image.get_bounding_rect().scale_by(0.85)
         else:
-            size = round(tile_size)
+            size = max(1, round(tile_size * 0.85))
             self.hitbox = pygame.Rect(0, 0, size, size)
         
 
