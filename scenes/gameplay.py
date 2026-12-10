@@ -258,7 +258,7 @@ class Gameplay(Scene):
         if pygame.time.get_ticks() < self.combat_start_time:
             return
         
-        if self.debug_upgrade_menu_open or self.tab_open:
+        if self.debug_upgrade_menu_open or self.tab_open or self.paused:
             return
 
         # En cas de mort du joueur, seule son animation finale et le fondu continuent
