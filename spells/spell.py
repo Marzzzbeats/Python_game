@@ -20,3 +20,6 @@ class Spell:
 
     def apply_effect(self, player, room) -> None:
         raise NotImplementedError
+
+    def unequip(self) -> None:
+        pass

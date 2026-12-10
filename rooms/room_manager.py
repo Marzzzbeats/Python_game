@@ -60,6 +60,7 @@ class RoomManager:
 
     def reset(self, play_surface: pygame.Surface, play_area: pygame.Rect, reward_manager, player_upgrades: dict, attack_element: str | None) -> Room:
         """Réinitialise la progression à la première salle."""
-        self.current_room_index = 0
         self.current_tier = 0
+        max_rooms = self.get_room_count(self.current_tier)
+        self.current_room_index = randint(0, max_rooms - 1)
         return self.create_room(self.current_tier, self.current_room_index, play_surface, play_area, reward_manager, player_upgrades, attack_element)

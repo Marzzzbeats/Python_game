@@ -61,9 +61,7 @@ class Gameplay(Scene):
 
         # Gestionnaire de salles et progression
         self.room_manager = RoomManager("data/rooms.json")
-        self.current_room = self.room_manager.create_room(
-            tier=0,
-            room_index=0,
+        self.current_room = self.room_manager.reset(
             play_surface=self.play_surface,
             play_area=self.play_area,
             reward_manager=self.reward_manager,
@@ -103,6 +101,7 @@ class Gameplay(Scene):
         self.player = Player(self.play_surface, self.play_area, self.all_projectiles)
         self.current_room = self.room_manager.reset(self.play_surface, self.play_area, self.reward_manager, self.player.upgrades, self.player.attack_element)
         self.hud.reset_game_over()
+        self.combat_start_time = pygame.time.get_ticks() + 3000
 
     def advance_to_next_room(self):
         """Passe à la salle suivante tout en conservant l'état du joueur."""
@@ -114,6 +113,11 @@ class Gameplay(Scene):
         if next_room is None:
             self.victory = True
             return
+
+        if self.player.active_decoy is not None:
+            self.player.active_decoy.kill()
+            self.player.active_decoy = None
+
         self.current_room = next_room 
                
         # Recentrer le joueur sur la nouvelle salle
@@ -127,9 +131,6 @@ class Gameplay(Scene):
             self.transitioning = True
             self.player.add_upgrade(door.reward_id, self.reward_manager.data[door.reward_id])
             self.advance_to_next_room()
-
-
-    
 
 
     def _handle_spells(self, event: pygame.event.Event):
@@ -259,7 +260,8 @@ class Gameplay(Scene):
                 self.debug_upgrade_index = (self.debug_upgrade_index + 1) % count
             return
 
-        self._handle_spells(event)
+        if not (self.debug_upgrade_menu_open or self.tab_open or self.paused):
+            self._handle_spells(event)
 
     def update(self, dt: float):
         if pygame.time.get_ticks() < self.combat_start_time:

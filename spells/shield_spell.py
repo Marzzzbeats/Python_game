@@ -13,7 +13,7 @@ class ShieldSpell(Spell):
         self.player = player
         self.remaining_duration = self.duration
         self.old_shield = player.shield
-        player.shield = 1
+        player.shield = 100
 
         room.effects.add(
             ShieldEffect(
@@ -22,6 +22,11 @@ class ShieldSpell(Spell):
             )
         )
 
+    def unequip(self) -> None:
+        if self.player is not None:
+            self.player.shield = self.old_shield
+            self.player = None
+        self.remaining_duration = 0.0
 
     def update(self, dt: float) -> None:
         if self.remaining_duration > 0:

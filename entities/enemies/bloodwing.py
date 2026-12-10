@@ -55,7 +55,9 @@ class Bloodwing(Enemy):
 
         # Mouvement ondulant sinusoïdal
         tangent = pygame.Vector2(-direction.y, direction.x) * math.sin(self.angle_offset) * 0.7
-        combined_dir = (direction + tangent).normalize()
+        combined_dir = direction + tangent
+        if combined_dir.length() > 0:
+            combined_dir = combined_dir.normalize()
 
         self.shoot_timer -= dt
         if self.shoot_timer <= 0:

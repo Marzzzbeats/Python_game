@@ -404,11 +404,16 @@ class Player(pygame.sprite.Sprite):
             elif self.spell_2 is None:
                 self.spell_2 = spell
             else:
-                match randint(0, 1):
-                    case 0:
-                        self.spell_1 = spell
-                    case 1:
-                        self.spell_2 = spell
+                slot = randint(0, 1)
+                if slot == 0:
+                    old_spell = self.spell_1
+                    self.spell_1 = spell
+                else:
+                    old_spell = self.spell_2
+                    self.spell_2 = spell
+
+                old_spell.unequip()
+                del self.upgrades[old_spell.upgrade_id]
 
     def _get_equipped_elements(self) -> set[str]:
             elements = set()
@@ -423,6 +428,9 @@ class Player(pygame.sprite.Sprite):
             return elements
 
     def add_upgrade(self, upgrade_id: str, upgrade_data: dict) -> None:
+        if upgrade_data["type"] == "spell" and upgrade_id in self.upgrades:
+            return
+        
         self.upgrades_data[upgrade_id] = upgrade_data.copy()
         self.upgrades[upgrade_id] = self.upgrades.get(upgrade_id, 0) + 1
         upgrade_type = self.upgrades_data[upgrade_id]["type"]
