@@ -201,9 +201,9 @@ De nouveaux ennemis, boss, sorts, améliorations et fonctionnalités viendront e
 
 ---
 
-## 📖 Codex
+## 📖 Améliorations
 
-Retrouvez toutes les améliorations, leurs effets et leurs caractéristiques dans le [Codex de Hex & Hell](./CODEX.md).
+Retrouvez toutes les améliorations, leurs effets et leurs caractéristiques dans le [Codex de Hex & Hell](./Ameliorations.md).
 
 ---
 
