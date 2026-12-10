@@ -88,7 +88,7 @@ class Button:
 class RoomEditor:
     """Éditeur de niveau principal."""
 
-    def __init__(self, json_filename="rooms.json"):
+    def __init__(self, json_filename="data/rooms.json"):
         pygame.init()
         pygame.joystick.init()
         pygame.display.set_caption("Éditeur de Salle - Donjon")
@@ -882,7 +882,7 @@ class RoomEditor:
 
 
 def main():
-    editor = RoomEditor("rooms.json")
+    editor = RoomEditor("data/rooms.json")
     editor.run()
 
 

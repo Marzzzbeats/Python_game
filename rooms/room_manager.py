@@ -8,7 +8,7 @@ from rooms.room import Room
 class RoomManager:
     """Gère le chargement des salles depuis rooms.json et la progression du joueur."""
 
-    def __init__(self, json_path: str = "rooms.json"):
+    def __init__(self, json_path: str = "data/rooms.json"):
         self.json_path = json_path
         self.data = self._load_data()
         self.current_tier = 0
@@ -40,7 +40,7 @@ class RoomManager:
         if not rooms:
             # Salle vide par défaut en cas d'absence de données
             fallback_data = {"id": 0, "enemies": [], "layout": ["." * 16] * 6}
-            return Room(fallback_data, play_surface, play_area, reward_manager, player_upgrades, attack_element)
+            return Room(fallback_data, play_surface, play_area, reward_manager, player_upgrades, attack_element, tier)
 
         # Index sécurisé avec modulo
         safe_index = room_index % len(rooms)

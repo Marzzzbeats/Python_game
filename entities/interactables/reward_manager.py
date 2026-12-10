@@ -6,7 +6,7 @@ import random
 class RewardManager:
     """Gère le chargement des upgrades et le choix des récompenses."""
 
-    def __init__(self, json_path: str = "upgrades.json"):
+    def __init__(self, json_path: str = "data/upgrades.json"):
         self.json_path = json_path
         self.data = self._load_data()
 

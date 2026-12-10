@@ -60,7 +60,7 @@ class Gameplay(Scene):
         self.player = Player(self.play_surface, self.play_area, self.all_projectiles)
 
         # Gestionnaire de salles et progression
-        self.room_manager = RoomManager("rooms.json")
+        self.room_manager = RoomManager("data/rooms.json")
         self.current_room = self.room_manager.create_room(
             tier=0,
             room_index=0,
@@ -89,13 +89,16 @@ class Gameplay(Scene):
 
         self.tab_open = False
         self.combat_start_time = pygame.time.get_ticks() + 3000
-        self.countdown_font = pygame.font.Font(None, 96)
+        self.countdown_font = AssetManager.get_font("assets/fonts/Jacquard12-Regular.ttf", 220)
+
+        self.run_time = 0.0
 
 
     def restart_game(self):
         """Réinitialise la partie après un Game Over."""
         self.victory = False
         self.transitioning = False
+        self.run_time = 0.0
         self.all_projectiles.empty()
         self.player = Player(self.play_surface, self.play_area, self.all_projectiles)
         self.current_room = self.room_manager.reset(self.play_surface, self.play_area, self.reward_manager, self.player.upgrades, self.player.attack_element)
@@ -124,6 +127,9 @@ class Gameplay(Scene):
             self.transitioning = True
             self.player.add_upgrade(door.reward_id, self.reward_manager.data[door.reward_id])
             self.advance_to_next_room()
+
+
+    
 
 
     def _handle_spells(self, event: pygame.event.Event):
@@ -267,6 +273,8 @@ class Gameplay(Scene):
             self.player.animate(dt)
             return
 
+        self.run_time += dt
+
         # Mise à jour du joueur
         self.player.update(dt, self.current_room.obstacles)
 
@@ -358,7 +366,9 @@ class Gameplay(Scene):
         if self.player.dead or self.victory:
             dt = self.game.clock.get_time() / 1000.0
             self.hud.draw_game_over(self.game.screen, dt, victory=self.victory)
+            self.hud.draw_timer(self.game.screen, self.run_time)
             return
+        self.hud.draw_timer(self.game.screen, self.run_time)
 
         # 8. Overlay de debug FPS / Entités
         fps = self.game.clock.get_fps()

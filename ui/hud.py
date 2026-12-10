@@ -123,6 +123,15 @@ class HUD:
             label = font.render(key, True, COLOR_WHITE)
             screen.blit(label, label.get_rect(midtop=(rect.centerx, rect.bottom + 4)))
 
+    
+    def draw_timer(self, screen: pygame.Surface, run_time: float):
+        minutes, seconds = divmod(int(run_time), 60)
+
+        font = AssetManager.get_font(None, 34)
+        text = font.render(f"{minutes:02d}:{seconds:02d}", True, COLOR_WHITE, (15, 15, 20))
+
+        screen.blit(text, text.get_rect(topright=(screen.get_width() - 20, 40)))
+
     def draw_room_info(self, screen: pygame.Surface, tier: int, room_id: int, total_rooms: int, enemy_count: int, is_cleared: bool):
         """Affiche les informations d'étage, de salle et d'objectifs."""
         font = AssetManager.get_font(None, 26)

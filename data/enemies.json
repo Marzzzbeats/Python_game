@@ -2,7 +2,7 @@
     "CinderImp": {
         "speed": 120.0,
         "damage": 10,
-        "max_hp": 250,
+        "max_hp": 230,
         "contact_damage": 10,
         "proj_speed": 400.0,
         "fire_rate": 0.5
