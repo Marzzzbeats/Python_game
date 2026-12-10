@@ -209,6 +209,8 @@ class FinalBoss(Enemy):
     def saussageAttack(self, target_pos, play_area = None, projectile_group = None):
         """Attaque qui quand le player est touché, annule l'effet de ses projectiles, et les transforme en suacisse pendant 2 secondes"""
         direction = self.get_direction_to(target_pos)
+        if direction.length() == 0:
+            return
         projectile =  CursedSaussage(
             play_area=play_area,
             pos=self.rect.center,
