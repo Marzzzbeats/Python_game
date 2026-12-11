@@ -273,7 +273,7 @@ class Player(pygame.sprite.Sprite):
                 self.state = "death"
                 SoundManager.play("player_death")
 
-    def life_steal(self, amount: float) -> None:
+    def life_steal(self) -> None:
         """Restaure une proportion des PV maximum."""
         if self.dead or self.hp >= self.max_hp or self.life_steal_timer > 0:
             return
