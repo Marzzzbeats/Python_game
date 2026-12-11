@@ -247,9 +247,6 @@ class Gameplay(Scene):
                     self.debug_upgrade_menu_open = False
                 return
 
-            # Bouton 9 : recommencer
-            elif event.button == 9 and self.player.dead:
-                self.restart_game()
 
         elif event.type == pygame.JOYHATMOTION and self.debug_upgrade_menu_open:
             count = len(self.debug_upgrade_ids)
